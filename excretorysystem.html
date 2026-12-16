@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Insect Excretory System & Osmoregulation — 3D Interactive Anatomy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 56% 48%, #ffffff 0%, #f1f5f9 64%, #e2e8f0 100%);
+      color: #0f172a;
+      user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas#scene3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas#scene3d:active {
+      cursor: grabbing;
+    }
+
+    /* Dark Slate Top Header Bar */
+    .top-bar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.22);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(13, 148, 136, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #fbbf24;
+    }
+
+    .btn.active-blue {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    .btn.active-purple {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #8b5cf6;
+    }
+
+    .btn.active-teal {
+      background: #0d9488;
+      color: #ffffff;
+      border-color: #14b8a6;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      background: #1e293b;
+      padding: 2px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    /* Mode Indicator Pill Top-Right */
+    .mode-pill-bar {
+      position: fixed;
+      top: 68px;
+      right: 58px;
+      z-index: 18;
+      display: flex;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 5px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .model-switch-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .model-switch-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .model-switch-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Right Zoom Slider & Angle Controls */
+    .zoom-controls {
+      position: fixed;
+      top: 68px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 7px 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .zoom-slider-wrap {
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="range"].vertical-zoom {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 78px;
+      height: 5px;
+      background: #cbd5e1;
+      border-radius: 4px;
+      transform: rotate(-90deg);
+      cursor: pointer;
+    }
+
+    input[type="range"].vertical-zoom::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+
+    .angle-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0284c7;
+      text-align: center;
+    }
+
+    /* Interactive Study Card */
+    .info-card {
+      position: fixed;
+      top: 68px;
+      left: 12px;
+      width: 365px;
+      max-width: calc(100vw - 24px);
+      z-index: 22;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    .info-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .info-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #0d9488;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .info-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    /* Card Tabs */
+    .card-tabs {
+      display: flex;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 4px 8px 0;
+      gap: 6px;
+    }
+
+    .card-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .card-tab.active {
+      color: #0f172a;
+      border-bottom-color: #0d9488;
+      background: #ffffff;
+      border-radius: 8px 8px 0 0;
+    }
+
+    /* Sequential Stepper Bar */
+    .stepper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .step-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .step-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .step-counter {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .info-body {
+      padding: 11px 13px;
+      max-height: calc(100vh - 185px);
+      overflow-y: auto;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .meta-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .meta-tubules { background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; }
+    .meta-hindgut { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .meta-crypto  { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .meta-neutral { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+    .lang-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .lang-box.en {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+
+    .lang-box.hi {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #1e293b;
+    }
+
+    .lang-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .lang-box.en .lang-tag { color: #0d9488; }
+    .lang-box.hi .lang-tag { color: #b45309; }
+
+    /* Region Filter Chips */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 8px 0 6px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .filter-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4.5px;
+    }
+
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 10.8px;
+      font-weight: 600;
+      padding: 4px 7.5px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover {
+      background: #e2e8f0;
+    }
+
+    .chip.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Textbook Notes Cards */
+    .note-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-size: 11.8px;
+      line-height: 1.48;
+      color: #1e293b;
+    }
+
+    .note-card h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .note-card ul {
+      padding-left: 16px;
+    }
+
+    .note-card li {
+      margin-bottom: 3px;
+    }
+
+    /* Bottom Camera View Presets Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      max-width: calc(100vw - 24px);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      border-radius: 15px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.1);
+      overflow-x: auto;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .view-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .view-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    @media (max-width: 850px) {
+      .brand-text p, .mode-pill-bar {
+        display: none;
+      }
+      .info-card {
+        top: auto;
+        bottom: 58px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+      }
+      .info-body {
+        max-height: 165px;
+      }
+      .zoom-controls {
+        top: 66px;
+        right: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 100% Self-Contained HTML5 Canvas 3D Renderer -->
+    <canvas id="scene3d"></canvas>
+
+    <!-- Dark Slate Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">💧</div>
+        <div class="brand-text">
+          <h1>Insect Excretory System & Osmoregulation (3D)</h1>
+          <p>Drag 360° to Rotate • Scroll/Pinch to Zoom • Click any Organ or Label for Chapter 15 Notes</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="lang-group" title="Switch Text Language / भाषा बदलें">
+          <button class="lang-btn active" data-lang="both">EN + हिं</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+
+        <button id="btn-labels" class="btn active-blue" title="Cycle 3D Text Mode: All Labels → Quiz Mode → Labels OFF">
+          🏷️ Text: All
+        </button>
+
+        <button id="btn-xray" class="btn" title="X-Ray / Cutaway Mode (See Lumen, Epithelial Layer, Rectal Pads & Perirectal Space)">
+          👁️ X-Ray
+        </button>
+
+        <button id="btn-flow" class="btn" title="Animate Excretion & Reabsorption Ion/Water Flow">
+          💧 Excretion & Reabsorption Flow
+        </button>
+
+        <button id="btn-rotate" class="btn" title="Auto-Rotate 360°">
+          🔄 360° Spin
+        </button>
+      </div>
+    </header>
+
+    <!-- 3D Model View Mode Selector Pill (Top-Right) -->
+    <div class="mode-pill-bar">
+      <button class="model-switch-btn active" data-model="general">1. General Excretory</button>
+      <button class="model-switch-btn" data-model="crypto">2. Cryptonephric System</button>
+      <button class="model-switch-btn" data-model="ion">3. Ion Cross-Section</button>
+    </div>
+
+    <!-- Right Zoom Slider & Angle Controls -->
+    <div class="zoom-controls">
+      <button id="btn-zoom-in" class="zoom-btn" title="Zoom In">+</button>
+      <div class="zoom-slider-wrap">
+        <input id="zoom-slider" class="vertical-zoom" type="range" min="45" max="260" value="95" title="Zoom Level" />
+      </div>
+      <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out">−</button>
+      <div id="angle-readout" class="angle-badge">0°</div>
+      <button id="btn-reset" class="zoom-btn" style="font-size:13px;" title="Reset View">⌂</button>
+    </div>
+
+    <!-- Interactive Study Card -->
+    <aside class="info-card" id="info-card">
+      <div class="info-header">
+        <div class="info-title-wrap">
+          <span class="info-dot" id="info-dot"></span>
+          <div class="info-title" id="info-title">Malpighian Tubule (Distal & Proximal)</div>
+        </div>
+        <div class="info-actions">
+          <button id="btn-focus" class="mini-btn" title="Zoom to Selected Organ">Zoom</button>
+          <button id="btn-collapse" class="mini-btn" title="Minimize/Expand">▾</button>
+        </div>
+      </div>
+
+      <div class="card-tabs">
+        <button class="card-tab active" data-tab="organ">🔬 Organ Details</button>
+        <button class="card-tab" data-tab="notes">📖 Textbook Notes (Ch. 15)</button>
+      </div>
+
+      <div class="stepper-bar" id="stepper-bar">
+        <button id="btn-prev-organ" class="step-btn" title="Previous Structure">◀ Prev</button>
+        <span class="step-counter" id="step-counter">2 / 14 • Tubules</span>
+        <button id="btn-next-organ" class="step-btn" title="Next Structure">Next ▶</button>
+      </div>
+
+      <div class="info-body" id="info-body">
+        <!-- Tab 1: Organ Details + Clickable Chips -->
+        <div id="tab-organ">
+          <div class="meta-badges" id="meta-badges"></div>
+          <div id="info-desc"></div>
+
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all">All (14)</button>
+            <button class="filter-btn" data-filter="tubules">Tubules</button>
+            <button class="filter-btn" data-filter="hindgut">Hindgut</button>
+            <button class="filter-btn" data-filter="cryptonephric">Cryptonephric</button>
+          </div>
+          <div class="chips-grid" id="chips-grid"></div>
+        </div>
+
+        <!-- Tab 2: Complete Chapter 15 Notes (Pages 81–84) -->
+        <div id="tab-notes" style="display:none;">
+          <div class="note-card">
+            <h4>🏛️ 7 Excretory Organs of Insects (Page 81)</h4>
+            <ul>
+              <li><strong>1. Malpighian tubules:</strong> Thin, blind-ending tubules at the midgut–hindgut junction; major organ of salt, water & nitrogenous excretion (discovered by <em>Marcello Malpighi</em>).</li>
+              <li><strong>2. Nephrocytes (Pericardial cells):</strong> Sieve haemolymph for large molecules they metabolize.</li>
+              <li><strong>3. Fat bodies:</strong> Trophocyte aggregations in haemocoel for storage & excretion.</li>
+              <li><strong>4. Oenocytes:</strong> Specialized cells of haemocoel, epidermis, or fat body aiding excretion.</li>
+              <li><strong>5. Integument:</strong> Outer covering shedding waste during moulting.</li>
+              <li><strong>6. Tracheal system:</strong> Eliminates gaseous CO₂ & water vapour.</li>
+              <li><strong>7. Rectum:</strong> Posterior hindgut with rectal pads for selective water/ion reabsorption.</li>
+            </ul>
+          </div>
+
+          <div class="note-card">
+            <h4>🔢 Number of Malpighian Tubules Across Insects</h4>
+            <ul>
+              <li><strong>0 (Absent):</strong> Springtails (Collembola) & Aphids</li>
+              <li><strong>2:</strong> Scale insects (Coccids)</li>
+              <li><strong>4:</strong> Bugs (Hemiptera)</li>
+              <li><strong>5:</strong> Mosquitoes (Diptera)</li>
+              <li><strong>6:</strong> Moths & Butterflies (Lepidoptera)</li>
+              <li><strong>60:</strong> Cockroach (Blattodea)</li>
+              <li><strong>&gt; 200:</strong> Locusts (Orthoptera)</li>
+            </ul>
+          </div>
+
+          <div class="note-card">
+            <h4>🧪 Physiology, Uricotelism & Chloride Cells</h4>
+            <ul>
+              <li><strong>Isosmotic Primary Urine:</strong> Active transport of <em>K⁺</em> (high K⁺, low Na⁺, Cl⁻ major anion) into the tubule lumen creates an osmotic gradient drawing water, sugars & amino acids passively.</li>
+              <li><strong>Uricotelism (Terrestrial):</strong> Excrete water-insoluble <em>uric acid / urates</em> to conserve water.</li>
+              <li><strong>Ammonotelism (Aquatic):</strong> Excrete freely water-soluble <em>ammonia</em>.</li>
+              <li><strong>Chloride Cells:</strong> Specialized hindgut cells in freshwater dragonfly & damselfly naiads absorbing inorganic ions from dilute water.</li>
+            </ul>
+          </div>
+
+          <div class="note-card">
+            <h4>🔒 Cryptonephric System (Page 83–84)</h4>
+            <ul>
+              <li>Distal ends of Malpighian tubules are bound tightly to the rectal wall inside a <em>perirectal space</em> enclosed by a <em>perinephric membrane</em>.</li>
+              <li>Active pumping of <em>KCl</em> into the tubules creates extreme osmotic pull, extracting <em>H₂O</em> from the rectal lumen to produce bone-dry faeces (e.g., <em>Adult Coleoptera, larval Lepidoptera & Symphyta</em>).</li>
+            </ul>
+          </div>
+
+          <div class="note-card">
+            <h4>📦 Storage Excretion & 3 Accessory Functions</h4>
+            <ul>
+              <li><strong>(i) Fat body urates:</strong> American cockroach</li>
+              <li><strong>(ii) Body wall uric acid (white colour):</strong> Red cotton bug</li>
+              <li><strong>(iii) Male accessory glands:</strong> Forms outer coat of spermatophore</li>
+              <li><strong>(iv) Wing scales (white colour):</strong> Pierid butterflies</li>
+              <li><strong>(v) Meconium:</strong> Pupal metabolic waste expelled at adult emergence</li>
+              <li><strong>3 Accessory Functions of Malpighian Tubules:</strong> (1) <em>Spittle secretion</em> in spittle bug, (2) <em>Light production</em> in Bolitophila, (3) <em>Silk production</em> in larval Neuroptera.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Camera View Presets -->
+    <nav class="bottom-bar">
+      <button class="view-btn active" data-view="overview">3D Overview</button>
+      <button class="view-btn" data-view="front">Front Diagram</button>
+      <button class="view-btn" data-view="tubule">Malpighian Tubule</button>
+      <button class="view-btn" data-view="rectal">Rectal Pads</button>
+      <button class="view-btn" data-view="crypto">Cryptonephric</button>
+      <button class="view-btn" data-view="ion">Ion Cross-Section</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * =====================================================================
+       * 1. ALL 14 ANATOMICAL & PHYSIOLOGICAL STRUCTURES (Pages 81–84)
+       * =====================================================================
+       */
+      const ORGANS = [
+        // --- MODEL 1: GENERAL EXCRETORY & OSMOREGULATION SYSTEM ---
+        {
+          id: "midgut",
+          label: "MIDGUT",
+          titleEn: "Midgut (Mesenteron Entry)",
+          titleHi: "मध्यांत्र (Midgut)",
+          region: "hindgut",
+          model: "general",
+          badge1: "Digestive–Excretory Junction",
+          badge2: "Delivers Digested Chyme",
+          color: "#f59e0b",
+          label3D: { x: -242, y: -56, z: 12 },
+          anchor3D: { x: -212, y: -12, z: 8 },
+          focus: { x: -185, y: 0, zoom: 1.45 },
+          en: "The posterior end of the midgut opens into the alimentary junction where the Malpighian tubules arise. Undigested food residues pass rightward into the ileum & colon.",
+          hi: "मध्यांत्र (Midgut) का पिछला सिरा संधि स्थल पर खुलता है जहाँ से मैलपीघियन नलिकाएं निकलती हैं। अपचित भोजन यहाँ से आगे इलियम और कोलन में जाता है।"
+        },
+        {
+          id: "malpighian_distal",
+          label: "MALPIGHIAN TUBULE (distal)",
+          titleEn: "Malpighian Tubule — Distal Secretory Region",
+          titleHi: "मैलपीघियन नलिका (दूरस्थ स्रावी भाग)",
+          region: "tubules",
+          model: "general",
+          badge1: "Blind-Ending Secretory Tip",
+          badge2: "Active K⁺ Pumping",
+          color: "#0d9488",
+          label3D: { x: 145, y: -138, z: 18 },
+          anchor3D: { x: 158, y: -102, z: 12 },
+          focus: { x: 65, y: -85, zoom: 1.55 },
+          en: "The closed, blind-ending distal region floating freely in the haemolymph (covered externally by a peritoneal coat & tracheoles). Active transport of K⁺ (with Cl⁻) into its single-cell epithelial lumen creates an osmotic gradient that draws water, nitrogenous wastes, sugars & amino acids.",
+          hi: "रक्त (haemolymph) में स्वतंत्र रूप से तैरता हुआ बंद सिरे वाला दूरस्थ भाग (बाहर पेरिटोनियल आवरण और ट्रैकियोल्स से ढका)। यहाँ K⁺ और Cl⁻ आयनों के सक्रिय परिवहन से परासरण दाब बनता है जिससे जल, नाइट्रोजनी अपशिष्ट, शर्करा और अमीनो अम्ल नलिका में खिंचते हैं।"
+        },
+        {
+          id: "secretion_arrows",
+          label: "Nitrogenous wastes, water, amino acids, sugars, salts",
+          titleEn: "Primary Urine Filtration & Secretion",
+          titleHi: "प्राथमिक मूत्र स्राव (अपशिष्ट, जल व लवण)",
+          region: "tubules",
+          model: "general",
+          badge1: "Haemolymph → Tubule Lumen",
+          badge2: "High K⁺, Low Na⁺, Cl⁻ Anion",
+          color: "#0284c7",
+          label3D: { x: 45, y: -154, z: 12 },
+          anchor3D: { x: 45, y: -116, z: 8 },
+          focus: { x: 45, y: -95, zoom: 1.5 },
+          en: "Solutes entering the distal Malpighian tubule from the haemolymph: nitrogenous wastes (uric acid/ammonia), water, amino acids, sugars, and salts. Primary urine is isosmotic to haemolymph but high in K⁺ and low in Na⁺.",
+          hi: "रक्त से दूरस्थ नलिका में प्रवेश करने वाले पदार्थ: नाइट्रोजनी अपशिष्ट, जल, अमीनो अम्ल, शर्करा और लवण। यह प्राथमिक मूत्र रक्त के समपरासारी (isosmotic) होता है लेकिन इसमें K⁺ अधिक और Na⁺ कम होता है।"
+        },
+        {
+          id: "malpighian_proximal",
+          label: "MALPIGHIAN TUBULE (proximal)",
+          titleEn: "Malpighian Tubule — Proximal Absorptive Region",
+          titleHi: "मैलपीघियन नलिका (समीपस्थ अवशोषी भाग)",
+          region: "tubules",
+          model: "general",
+          badge1: "Basal Junctional Region",
+          badge2: "Selective Resorption",
+          color: "#14b8a6",
+          label3D: { x: -135, y: 126, z: 16 },
+          anchor3D: { x: -118, y: 74, z: 10 },
+          focus: { x: -95, y: 55, zoom: 1.55 },
+          en: "The basal proximal region opening into the midgut–hindgut junction. As primary urine flows toward the gut, useful sugars and certain solutes are selectively reabsorbed back into the haemolymph.",
+          hi: "मध्यांत्र–पश्चांत्र संधि में खुलने वाला आधार समीपस्थ भाग। प्राथमिक मूत्र के आगे बढ़ते समय उपयोगी शर्करा और कुछ विलेय पदार्थ यहाँ पुनः रक्त में अवशोषित कर लिए जाते हैं।"
+        },
+        {
+          id: "ileum_colon",
+          label: "ILEUM & COLON",
+          titleEn: "Ileum & Colon (Anterior Hindgut)",
+          titleHi: "इलियम और कोलन (अग्र पश्चांत्र)",
+          region: "hindgut",
+          model: "general",
+          badge1: "Anterior Hindgut",
+          badge2: "Permeable Cuticular Intima",
+          color: "#d97706",
+          label3D: { x: -75, y: 42, z: 18 },
+          anchor3D: { x: -75, y: 0, z: 12 },
+          focus: { x: -70, y: 0, zoom: 1.55 },
+          en: "Conducts both undigested gut residue and primary urine from the Malpighian tubules into the rectum. Its ectodermal cuticular lining is permeable to water, salts, ions, and amino acids.",
+          hi: "यह अपचित भोजन और मैलपीघियन नलिकाओं से आए प्राथमिक मूत्र को मलाशय (rectum) तक ले जाता है। इसकी क्यूटिकुलर परत जल, लवण, आयनों और अमीनो अम्लों के लिए पारगम्य होती है।"
+        },
+        {
+          id: "rectal_pads",
+          label: "RECTAL PADS",
+          titleEn: "Rectal Pads (6 Longitudinal Pads)",
+          titleHi: "रेक्टल पैड्स (मलाशय गद्दियां)",
+          region: "hindgut",
+          model: "general",
+          badge1: "Osmoregulatory Reabsorption",
+          badge2: "Conserves Water & Ions",
+          color: "#e11d48",
+          label3D: { x: 82, y: 66, z: 22 },
+          anchor3D: { x: 75, y: 24, z: 16 },
+          focus: { x: 75, y: 0, zoom: 1.6 },
+          en: "Six thick longitudinal epithelial pads inside the rectal wall that actively pump ions and reabsorb water, amino acids, sugars, and salts back into the haemolymph, dehydrating excreta into dry pellets.",
+          hi: "मलाशय की दीवार में स्थित 6 मोटी लंबवत उपकला गद्दियां (rectal pads), जो जल, अमीनो अम्ल, शर्करा और लवणों को पुनः रक्त में अवशोषित करके मल को सूखी गोलियों में बदल देती हैं।"
+        },
+        {
+          id: "resorption_arrows",
+          label: "Resorption of water, amino acids, sugars, salts",
+          titleEn: "Selective Reabsorption into Haemolymph",
+          titleHi: "जल, अमीनो अम्ल, शर्करा व लवण का पुनः अवशोषण",
+          region: "hindgut",
+          model: "general",
+          badge1: "Rectum → Haemolymph",
+          badge2: "Maintains Homeostasis",
+          color: "#2563eb",
+          label3D: { x: 78, y: -56, z: 14 },
+          anchor3D: { x: 78, y: -26, z: 10 },
+          focus: { x: 75, y: -15, zoom: 1.55 },
+          en: "Essential metabolites (sugars, amino acids), inorganic ions (Na⁺, K⁺, Cl⁻), and water are actively reclaimed across the rectal pads into the haemolymph so terrestrial insects avoid dehydration.",
+          hi: "स्थलीय कीटों को निर्जलीकरण (dehydration) से बचाने के लिए रेक्टल पैड्स द्वारा आवश्यक शर्करा, अमीनो अम्ल, आयन और जल को पुनः रक्त में वापस खींच लिया जाता है।"
+        },
+        {
+          id: "anus",
+          label: "ANUS",
+          titleEn: "Anus (Dry Uric Acid Pellet Disposal)",
+          titleHi: "गुदा द्वार (Anus)",
+          region: "hindgut",
+          model: "general",
+          badge1: "Terminal Excretory Exit",
+          badge2: "Uricotelic Dry Pellets",
+          color: "#7c3aed",
+          label3D: { x: 245, y: -24, z: 12 },
+          anchor3D: { x: 215, y: 0, z: 6 },
+          focus: { x: 185, y: 0, zoom: 1.6 },
+          en: "The posterior opening through which concentrated, water-insoluble uric acid crystals and undigested solid faecal pellets are expelled with minimal water loss.",
+          hi: "पिछला बाहरी द्वार जिसके माध्यम से सांद्रित, जल-अघुलनशील यूरिक अम्ल के क्रिस्टल और अपचित ठोस मल न्यूनतम जल हानि के साथ बाहर निकाले जाते हैं।"
+        },
+
+        // --- MODEL 2: CRYPTONEPHRIC SYSTEM (Page 84 Top Diagram) ---
+        {
+          id: "crypto_common_trunk",
+          label: "Malpighian tubules in common trunk",
+          titleEn: "Malpighian Tubules in Common Trunk",
+          titleHi: "सामान्य तने में मैलपीघियन नलिकाएं",
+          region: "cryptonephric",
+          model: "crypto",
+          badge1: "Cryptonephric Arrangement",
+          badge2: "Coleoptera & Lepidoptera Larvae",
+          color: "#0d9488",
+          label3D: { x: -45, y: 112, z: 18 },
+          anchor3D: { x: -45, y: 42, z: 10 },
+          focus: { x: 0, y: 10, zoom: 1.35 },
+          en: "In cryptonephric insects (adult Coleoptera, larval Lepidoptera & Symphyta), the distal ends of the Malpighian tubules loop backward and enter a common sheath surrounding the rectum.",
+          hi: "क्रिप्टोनेफ्रिक कीटों (वयस्क भृंग/Coleoptera, तितली लार्वा) में मैलपीघियन नलिकाओं के दूरस्थ सिरे पीछे मुड़कर एक सामान्य आवरण में मलाशय के चारों ओर लिपट जाते हैं।"
+        },
+        {
+          id: "perinephric_membrane",
+          label: "Perinephric membrane",
+          titleEn: "Perinephric Membrane",
+          titleHi: "पेरिनेफ्रिक झिल्ली (Perinephric Membrane)",
+          region: "cryptonephric",
+          model: "crypto",
+          badge1: "Impermeable Outer Sheath",
+          badge2: "Encloses Perirectal Space",
+          color: "#6366f1",
+          label3D: { x: 45, y: 98, z: 22 },
+          anchor3D: { x: 65, y: 44, z: 18 },
+          focus: { x: 85, y: 10, zoom: 1.55 },
+          en: "A specialized semi-impermeable membrane that binds the convoluted distal ends of the Malpighian tubules tightly against the rectal wall, sealing off the perirectal space from the general haemolymph.",
+          hi: "एक विशेष झिल्ली जो कुंडलित मैलपीघियन नलिकाओं को मलाशय की दीवार से चिपकाए रखती है और पेरीरेक्टल स्थान (perirectal space) को शेष रक्त गुहा से अलग करती है।"
+        },
+        {
+          id: "perirectal_space",
+          label: "Malpighian tubule enclosed in perirectal space",
+          titleEn: "Perirectal Space & KCl Osmotic Pump",
+          titleHi: "पेरीरेक्टल स्थान (KCl द्वारा जल अवशोषण)",
+          region: "cryptonephric",
+          model: "crypto",
+          badge1: "KCl Active Transport",
+          badge2: "Extracts H₂O from Rectal Lumen",
+          color: "#0284c7",
+          label3D: { x: 165, y: -96, z: 22 },
+          anchor3D: { x: 115, y: -22, z: 14 },
+          focus: { x: 95, y: 0, zoom: 1.65 },
+          en: "Inside the sealed perirectal space, active transport of KCl into the convoluted Malpighian tubules builds an extraordinarily high osmotic pressure that pulls water (H₂O) directly out of the rectal lumen to produce bone-dry excreta.",
+          hi: "बंद पेरीरेक्टल स्थान के भीतर, नलिकाओं में KCl के सक्रिय परिवहन से अत्यधिक परासरण दाब बनता है जो मलाशय गुहा (rectal lumen) से सारा जल (H₂O) खींच लेता है।"
+        },
+
+        // --- MODEL 3: TUBULAR CROSS-SECTION ION TRANSPORT (Page 84 Bottom Diagram) ---
+        {
+          id: "ion_k_cl",
+          label: "Active K⁺ & Cl⁻ Transport",
+          titleEn: "Active Transport of K⁺ & Cl⁻ into Lumen",
+          titleHi: "ल्यूमेन में K⁺ और Cl⁻ का सक्रिय परिवहन",
+          region: "tubules",
+          model: "ion",
+          badge1: "Primary Osmotic Driver",
+          badge2: "Creates Lumen Osmotic Gradient",
+          color: "#e11d48",
+          label3D: { x: -35, y: -158, z: 16 },
+          anchor3D: { x: -18, y: -76, z: 10 },
+          focus: { x: 0, y: 0, zoom: 1.45 },
+          en: "Epithelial cells of the Malpighian tubule actively pump potassium ions (K⁺) and chloride ions (Cl⁻) from the haemolymph into the brush-border tubule lumen, generating the osmotic pressure gradient for water flow.",
+          hi: "मैलपीघियन नलिका की उपकला कोशिकाएं रक्त से पोटैशियम (K⁺) और क्लोराइड (Cl⁻) आयनों को सक्रिय रूप से नलिका गुहा में पंप करती हैं, जिससे जल प्रवाह के लिए परासरण दाब प्रवणता बनती है।"
+        },
+        {
+          id: "ion_passive_solutes",
+          label: "Sugars, amino acids, proline & H₂O",
+          titleEn: "Passive Filtration & Proline Transport",
+          titleHi: "शर्करा, अमीनो अम्ल, प्रोलीन और H₂O प्रवाह",
+          region: "tubules",
+          model: "ion",
+          badge1: "Intercellular Junction Filtration",
+          badge2: "Osmotic H₂O Entry",
+          color: "#0ea5e9",
+          label3D: { x: 175, y: -38, z: 16 },
+          anchor3D: { x: 88, y: -12, z: 10 },
+          focus: { x: 0, y: 0, zoom: 1.45 },
+          en: "Driven by the KCl osmotic gradient, water (H₂O) flows passively into the lumen while sugars, amino acids, and proline pass via intercellular junctions or specific carriers (sugars are later resorbed back into haemolymph).",
+          hi: "KCl परासरण प्रवणता के कारण जल (H₂O) निष्क्रिय रूप से गुहा में प्रवेश करता है, साथ ही शर्करा, अमीनो अम्ल और प्रोलीन भी कोशिका संधियों से अंदर आते हैं (बाद में शर्करा पुनः रक्त में अवशोषित हो जाती है)।"
+        },
+        {
+          id: "ion_sugar_resorption",
+          label: "Sugars resorbed to haemolymph",
+          titleEn: "Selective Sugar Resorption",
+          titleHi: "रक्त में शर्करा का पुनः अवशोषण",
+          region: "tubules",
+          model: "ion",
+          badge1: "Lumen → Haemolymph",
+          badge2: "Prevents Nutrient Loss",
+          color: "#16a34a",
+          label3D: { x: 128, y: 145, z: 16 },
+          anchor3D: { x: 56, y: 82, z: 10 },
+          focus: { x: 0, y: 0, zoom: 1.45 },
+          en: "Although sugars filter passively into the primary urine, the tubule epithelium actively resorbs sugars back out of the lumen into the haemolymph so valuable energy is conserved.",
+          hi: "यद्यपि शर्करा प्राथमिक मूत्र में छनकर आ जाती है, नलिका की उपकला इसे गुहा से पुनः अवशोषित करके रक्त (haemolymph) में लौटा देती है।"
+        }
+      ];
+
+      /**
+       * =====================================================================
+       * 2. PURE JAVASCRIPT 3D ENGINE STATE & CAMERA PROJECTION
+       * =====================================================================
+       */
+      const canvas = document.getElementById("scene3d");
+      const ctx = canvas.getContext("2d");
+
+      const state = {
+        yaw: 0.0,
+        pitch: 0.08,
+        zoom: 0.95,
+        panX: 35,
+        panY: 16,
+        activeModel: "general", // 'general' | 'crypto' | 'ion'
+        selectedId: "malpighian_distal",
+        hoveredId: null,
+        labelMode: "all",       // 'all' | 'selected' (Quiz) | 'off'
+        xrayMode: false,
+        physFlow: false,
+        autoRotate: false,
+        lang: "both",           // 'both' | 'en' | 'hi'
+        activeTab: "organ",     // 'organ' | 'notes'
+        regionFilter: "all",
+        collapsed: false,
+        animGoal: null
+      };
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function transform3D(x, y, z) {
+        const cosY = Math.cos(state.yaw);
+        const sinY = Math.sin(state.yaw);
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+
+        const cosX = Math.cos(state.pitch);
+        const sinX = Math.sin(state.pitch);
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+
+        const fov = 850;
+        const viewerDist = 750;
+        const depth = Math.max(160, viewerDist + z2);
+        const baseScale = Math.min(window.innerWidth * 0.86, window.innerHeight * 1.15) / 580;
+        const scale = (fov / depth) * baseScale * state.zoom;
+
+        const sx = window.innerWidth * 0.5 + state.panX + x1 * scale;
+        const sy = window.innerHeight * 0.51 + state.panY + y2 * scale;
+
+        return { x: sx, y: sy, z: z2, scale };
+      }
+
+      /**
+       * =====================================================================
+       * 3. 3D GEOMETRY BUILDERS FOR ALL 3 PHYSIOLOGICAL MODELS
+       * =====================================================================
+       */
+      function sampleSpline(pts, stepsPerSeg) {
+        const out = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(pts.length - 1, i + 2)];
+          for (let s = 0; s < stepsPerSeg; s++) {
+            const t = s / stepsPerSeg;
+            const t2 = t * t;
+            const t3 = t2 * t;
+            const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+            const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+            const z = 0.5 * ((2 * p1.z) + (-p0.z + p2.z) * t + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * t2 + (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * t3);
+            const r = p1.r + (p2.r - p1.r) * t;
+            out.push({ x, y, z, r });
+          }
+        }
+        out.push(pts[pts.length - 1]);
+        return out;
+      }
+
+      const GEOMETRY = { general: [], crypto: [], ion: [] };
+
+      function addTube(modelKey, points, steps, palette, partId, options = {}) {
+        const sampled = sampleSpline(points, steps);
+        for (let i = 0; i < sampled.length - 1; i++) {
+          GEOMETRY[modelKey].push({
+            type: "segment",
+            p1: sampled[i],
+            p2: sampled[i + 1],
+            palette,
+            partId,
+            xrayAlpha: options.xrayAlpha !== undefined ? options.xrayAlpha : 0.25,
+            isInternal: !!options.isInternal
+          });
+        }
+      }
+
+      function addBead(modelKey, x, y, z, rx, ry, palette, partId, options = {}) {
+        GEOMETRY[modelKey].push({
+          type: "ellipsoid",
+          x, y, z, rx, ry,
+          palette,
+          partId,
+          xrayAlpha: options.xrayAlpha !== undefined ? options.xrayAlpha : 0.35,
+          isInternal: !!options.isInternal
+        });
+      }
+
+      const PAL = {
+        midgut:     { base: "#f59e0b", light: "#fef08a", dark: "#92400e" },
+        tubule:     { base: "#14b8a6", light: "#99f6e4", dark: "#0f766e" },
+        tubuleLumen:{ base: "#38bdf8", light: "#e0f2fe", dark: "#0369a1" },
+        ileum:      { base: "#fb923c", light: "#fed7aa", dark: "#9a3412" },
+        rectum:     { base: "#fda4af", light: "#ffe4e6", dark: "#be123c" },
+        rectalPad:  { base: "#e11d48", light: "#fecdd3", dark: "#881337" },
+        anus:       { base: "#7c3aed", light: "#ddd6fe", dark: "#4c1d95" },
+        perinephric:{ base: "#818cf8", light: "#e0e7ff", dark: "#3730a3" },
+        epithelium: { base: "#fcd34d", light: "#fef9c3", dark: "#b45309" },
+        brushBorder:{ base: "#fb7185", light: "#ffe4e6", dark: "#9f1239" },
+        uricPellet: { base: "#78350f", light: "#d97706", dark: "#451a03" }
+      };
+
+      // =====================================================================
+      // MODEL 1: GENERAL EXCRETORY & OSMOREGULATION SYSTEM (Image 5 & Page 82)
+      // =====================================================================
+      // 1. Midgut (Left funnel entry: x = -235 to -168)
+      addTube("general", [
+        { x: -235, y: -22, z: 0, r: 22 },
+        { x: -205, y: -14, z: 0, r: 17 },
+        { x: -175, y: -4,  z: 0, r: 13 },
+        { x: -158, y: 0,   z: 0, r: 13 }
+      ], 5, PAL.midgut, "midgut", { xrayAlpha: 0.32 });
+
+      // 2. Upper Blind-Ending Malpighian Tubule (Proximal base -> Distal secretory tip at top-right)
+      addTube("general", [
+        { x: -158, y: -8,   z: 0,  r: 8.5 },
+        { x: -150, y: -48,  z: 6,  r: 8.5 },
+        { x: -125, y: -86,  z: 10, r: 8.5 },
+        { x: -75,  y: -102, z: 8,  r: 8.5 },
+        { x: 35,   y: -102, z: 0,  r: 8.5 },
+        { x: 145,  y: -102, z: -6, r: 8.5 },
+        { x: 196,  y: -102, z: -8, r: 8.0 }
+      ], 6, PAL.tubule, "malpighian_distal", { xrayAlpha: 0.28 });
+
+      // Inner Lumen of Upper Malpighian Tubule (visible in X-ray)
+      addTube("general", [
+        { x: -158, y: -8,   z: 0,  r: 4.2 },
+        { x: -150, y: -48,  z: 6,  r: 4.2 },
+        { x: -125, y: -86,  z: 10, r: 4.2 },
+        { x: -75,  y: -102, z: 8,  r: 4.2 },
+        { x: 35,   y: -102, z: 0,  r: 4.2 },
+        { x: 145,  y: -102, z: -6, r: 4.2 },
+        { x: 192,  y: -102, z: -8, r: 3.8 }
+      ], 5, PAL.tubuleLumen, "malpighian_distal", { xrayAlpha: 0.9, isInternal: true });
+
+      // 3. Lower Blind-Ending Malpighian Tubule (Proximal base -> Distal tip at bottom-right)
+      addTube("general", [
+        { x: -158, y: 8,   z: 0,  r: 8.5 },
+        { x: -148, y: 48,  z: -6, r: 8.5 },
+        { x: -120, y: 86,  z: -10, r: 8.5 },
+        { x: -65,  y: 102, z: -8, r: 8.5 }
+      ], 5, PAL.tubule, "malpighian_proximal", { xrayAlpha: 0.32 });
+
+      addTube("general", [
+        { x: -65,  y: 102, z: -8, r: 8.5 },
+        { x: 45,   y: 102, z: 0,  r: 8.5 },
+        { x: 145,  y: 102, z: 6,  r: 8.5 },
+        { x: 196,  y: 102, z: 8,  r: 8.0 }
+      ], 5, PAL.tubule, "malpighian_distal", { xrayAlpha: 0.32 });
+
+      // Additional 3D accessory Malpighian tubules in depth (+Z / -Z)
+      [-1, 1].forEach((zSide) => {
+        addTube("general", [
+          { x: -156, y: 0, z: zSide * 10, r: 5.5 },
+          { x: -128, y: zSide * 56, z: zSide * 34, r: 5.5 },
+          { x: -45,  y: zSide * 72, z: zSide * 44, r: 5.2 },
+          { x: 65,   y: zSide * 68, z: zSide * 36, r: 5.0 }
+        ], 5, PAL.tubule, "malpighian_distal", { xrayAlpha: 0.22 });
+      });
+
+      // 4. Ileum & Colon (Anterior Hindgut tube: x = -158 to -18, y = 0)
+      addTube("general", [
+        { x: -158, y: 0, z: 0, r: 12.5 },
+        { x: -115, y: 0, z: 0, r: 13.0 },
+        { x: -65,  y: 0, z: 0, r: 13.0 },
+        { x: -18,  y: 0, z: 0, r: 14.5 }
+      ], 5, PAL.ileum, "ileum_colon", { xrayAlpha: 0.28 });
+
+      // 5. Rectum Chamber (x = -18 to +182, y = 0)
+      addTube("general", [
+        { x: -18, y: 0, z: 0, r: 15 },
+        { x: 8,   y: 0, z: 0, r: 32 },
+        { x: 75,  y: 0, z: 0, r: 35 },
+        { x: 145, y: 0, z: 0, r: 32 },
+        { x: 182, y: 0, z: 0, r: 15 }
+      ], 6, PAL.rectum, "rectal_pads", { xrayAlpha: 0.22 });
+
+      // 6 Longitudinal Rectal Pads inside the Rectum (visible clearly in X-ray & angled 3D)
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + 0.25;
+        const py = Math.cos(ang) * 20;
+        const pz = Math.sin(ang) * 20;
+        addTube("general", [
+          { x: 14,  y: py, z: pz, r: 5.5 },
+          { x: 75,  y: py, z: pz, r: 6.5 },
+          { x: 138, y: py, z: pz, r: 5.5 }
+        ], 4, PAL.rectalPad, "rectal_pads", { xrayAlpha: 0.94, isInternal: true });
+      }
+
+      // 6. Anus (Terminal exit on the right: x = 182 to 224)
+      addTube("general", [
+        { x: 182, y: 0, z: 0, r: 14 },
+        { x: 204, y: 0, z: 0, r: 9.5 },
+        { x: 222, y: 0, z: 0, r: 8.5 }
+      ], 4, PAL.anus, "anus", { xrayAlpha: 0.55 });
+
+      // =====================================================================
+      // MODEL 2: CRYPTONEPHRIC SYSTEM DETAIL (Page 84 Top Diagram)
+      // =====================================================================
+      // S-curved Midgut -> Hindgut -> Rectum enclosed by Perinephric Membrane
+      addTube("crypto", [
+        { x: -230, y: -55, z: 0, r: 16 },
+        { x: -175, y: -72, z: 0, r: 15 },
+        { x: -120, y: -52, z: 0, r: 13 }
+      ], 5, PAL.midgut, "midgut", { xrayAlpha: 0.35 });
+
+      // S-bend Anterior Hindgut (Ileum/Colon)
+      addTube("crypto", [
+        { x: -120, y: -52, z: 0, r: 11 },
+        { x: -135, y: -12, z: 8, r: 10 },
+        { x: -175, y: 22,  z: 10, r: 10 },
+        { x: -135, y: 46,  z: 4, r: 10 },
+        { x: -72,  y: 24,  z: 0, r: 11 },
+        { x: -18,  y: 8,   z: 0, r: 13 }
+      ], 6, PAL.ileum, "ileum_colon", { xrayAlpha: 0.35 });
+
+      // Rectum core inside Cryptonephric sheath (x = -18 to +185)
+      addTube("crypto", [
+        { x: -18, y: 8,  z: 0, r: 14 },
+        { x: 35,  y: 4,  z: 0, r: 24 },
+        { x: 105, y: 0,  z: 0, r: 25 },
+        { x: 165, y: -2, z: 0, r: 18 },
+        { x: 198, y: -3, z: 0, r: 8.5 }
+      ], 6, PAL.rectum, "anus", { xrayAlpha: 0.35 });
+
+      // Outer Perinephric Membrane enclosing the Perirectal Space around Rectum
+      addTube("crypto", [
+        { x: -10, y: 8,  z: 0, r: 19 },
+        { x: 35,  y: 4,  z: 0, r: 36 },
+        { x: 105, y: 0,  z: 0, r: 37 },
+        { x: 165, y: -2, z: 0, r: 26 }
+      ], 6, PAL.perinephric, "perinephric_membrane", { xrayAlpha: 0.24 });
+
+      // Malpighian tubules arising at Midgut-Hindgut junction (-120, -52), looping into Common Trunk (-45, 42), and winding tightly inside Perirectal Space!
+      const cryptoLoop = [
+        { x: -120, y: -42, z: 6,  r: 3.5 },
+        { x: -195, y: -15, z: 14, r: 3.5 },
+        { x: -205, y: 45,  z: 16, r: 3.5 },
+        { x: -125, y: 65,  z: 12, r: 3.8 },
+        { x: -45,  y: 42,  z: 8,  r: 5.5 } // Common trunk entering perinephric sheath
+      ];
+      addTube("crypto", cryptoLoop, 5, PAL.tubule, "crypto_common_trunk", { xrayAlpha: 0.85 });
+
+      // Convoluted Malpighian tubules winding inside the Perirectal Space (x = 0 to 155)
+      for (let strand = 0; strand < 3; strand++) {
+        const zigPts = [];
+        const baseAng = (strand / 3) * Math.PI * 2;
+        for (let step = 0; step <= 14; step++) {
+          const t = step / 14;
+          const x = 4 + t * 150;
+          const wave = Math.sin(step * 1.9 + strand) * 0.45;
+          const ang = baseAng + wave;
+          const rad = 28;
+          zigPts.push({
+            x,
+            y: 2 + Math.cos(ang) * rad,
+            z: Math.sin(ang) * rad,
+            r: 3.2
+          });
+        }
+        addTube("crypto", zigPts, 3, PAL.tubule, "perirectal_space", {
+          xrayAlpha: 0.96,
+          isInternal: true
+        });
+      }
+
+      // =====================================================================
+      // MODEL 3: TUBULAR CROSS-SECTION ION TRANSPORT (Page 84 Bottom Diagram)
+      // =====================================================================
+      // Single layer of 8 large wedge-like Epithelial Cells surrounding central Brush-Border Lumen
+      const numCells = 8;
+      for (let c = 0; c < numCells; c++) {
+        const ang = (c / numCells) * Math.PI * 2 + 0.2;
+        const cellDist = 66;
+        const cx = Math.cos(ang) * cellDist;
+        const cy = Math.sin(ang) * cellDist;
+
+        // Cell body (3D cylinder/bead)
+        addBead("ion", cx, cy, 0, 26, 26, PAL.epithelium, "ion_passive_solutes", {
+          xrayAlpha: 0.45
+        });
+
+        // Cell nucleus
+        addBead("ion", cx * 1.05, cy * 1.05, 14, 7.5, 7.5, PAL.midgut, "ion_passive_solutes", {
+          xrayAlpha: 0.85
+        });
+      }
+
+      // Inner Microvillar Brush-Border Ring surrounding Lumen (r = 36)
+      const lumenRing = [];
+      for (let s = 0; s <= 32; s++) {
+        const a = (s / 32) * Math.PI * 2;
+        const rRipple = 36 + (s % 2 === 0 ? 3.5 : -2.0);
+        lumenRing.push({
+          x: Math.cos(a) * rRipple,
+          y: Math.sin(a) * rRipple,
+          z: 6,
+          r: 3.2
+        });
+      }
+      addTube("ion", lumenRing, 1, PAL.brushBorder, "ion_k_cl", { xrayAlpha: 0.9 });
+
+      // Central Tubule Lumen Core (Primary Urine)
+      addBead("ion", 0, 0, -4, 32, 32, PAL.tubuleLumen, "ion_k_cl", { xrayAlpha: 0.65 });
+
+      /**
+       * =====================================================================
+       * 4. SHADED 3D RENDERING & PHYSIOLOGICAL FLOW ANIMATION
+       * =====================================================================
+       */
+      let hitTargets = [];
+
+      function drawShadedSegment(s) {
+        const a = transform3D(s.p1.x, s.p1.y, s.p1.z);
+        const b = transform3D(s.p2.x, s.p2.y, s.p2.z);
+        const r1 = Math.max(1.2, s.p1.r * a.scale);
+        const r2 = Math.max(1.2, s.p2.r * b.scale);
+
+        const isSelected = state.selectedId === s.partId;
+        const isHovered = state.hoveredId === s.partId;
+
+        let alpha = 1.0;
+        if (state.xrayMode && !isSelected) {
+          alpha = s.xrayAlpha;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = "round";
+
+        // Outer dark contour
+        ctx.strokeStyle = isSelected ? "#1d4ed8" : s.palette.dark;
+        ctx.lineWidth = (r1 + r2) + (isSelected ? 4.5 : 1.5);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Main mid-tone body
+        ctx.strokeStyle = isSelected ? "#60a5fa" : isHovered ? s.palette.light : s.palette.base;
+        ctx.lineWidth = Math.max(1.4, (r1 + r2) * 0.86);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Specular 3D rim highlight
+        if (r1 + r2 > 3.8) {
+          const off = Math.min(3.5, (r1 + r2) * 0.16);
+          ctx.strokeStyle = isSelected ? "#dbeafe" : s.palette.light;
+          ctx.lineWidth = Math.max(1.0, (r1 + r2) * 0.30);
+          ctx.beginPath();
+          ctx.moveTo(a.x - off, a.y - off);
+          ctx.lineTo(b.x - off, b.y - off);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        hitTargets.push({
+          type: "segment",
+          x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+          radius: Math.max(9, (r1 + r2) * 0.65),
+          z: (a.z + b.z) * 0.5,
+          partId: s.partId
+        });
+      }
+
+      function drawShadedEllipsoid(e) {
+        const c = transform3D(e.x, e.y, e.z);
+        const rx = Math.max(2, e.rx * c.scale);
+        const ry = Math.max(2, e.ry * c.scale);
+
+        const isSelected = state.selectedId === e.partId;
+        const isHovered = state.hoveredId === e.partId;
+
+        let alpha = 1.0;
+        if (state.xrayMode && !isSelected) {
+          alpha = e.xrayAlpha;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(c.x, c.y);
+
+        const grad = ctx.createRadialGradient(
+          -rx * 0.32, -ry * 0.32, rx * 0.08,
+          0, 0, Math.max(rx, ry) * 1.05
+        );
+
+        if (isSelected) {
+          grad.addColorStop(0, "#eff6ff");
+          grad.addColorStop(0.45, "#60a5fa");
+          grad.addColorStop(1, "#1e40af");
+        } else if (isHovered) {
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.5, e.palette.light);
+          grad.addColorStop(1, e.palette.base);
+        } else {
+          grad.addColorStop(0, e.palette.light);
+          grad.addColorStop(0.55, e.palette.base);
+          grad.addColorStop(1, e.palette.dark);
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = isSelected ? 2.2 : 1.0;
+        ctx.strokeStyle = isSelected ? "#1d4ed8" : e.palette.dark;
+        ctx.stroke();
+
+        ctx.restore();
+
+        if (!e.isInternal || state.xrayMode) {
+          hitTargets.push({
+            type: "circle",
+            x: c.x, y: c.y,
+            radius: Math.max(10, Math.max(rx, ry)),
+            z: c.z,
+            partId: e.partId
+          });
+        }
+      }
+
+      // Live Physiological Excretion & Reabsorption Flow Particles
+      function getAnimatedPhysiologyParticles(time) {
+        if (!state.physFlow) return [];
+        const particles = [];
+
+        if (state.activeModel === "general") {
+          // 1. Secretion arrows into distal Malpighian tubules (top & bottom)
+          [-1, 1].forEach((ySign, idx) => {
+            for (let i = 0; i < 3; i++) {
+              const p = ((time * 0.42) + i * 0.33 + idx * 0.15) % 1;
+              const xPos = -30 + i * 85;
+              const yPos = ySign * (135 - p * 30);
+              particles.push({
+                type: "ellipsoid",
+                x: xPos, y: yPos, z: 4,
+                rx: 4.0, ry: 4.0,
+                palette: { base: "#0284c7", light: "#bae6fd", dark: "#0369a1" },
+                partId: "secretion_arrows",
+                xrayAlpha: 1.0,
+                isInternal: true
+              });
+            }
+
+            // 2. Primary urine flowing from distal tip -> proximal base -> junction
+            for (let i = 0; i < 3; i++) {
+              const p = ((time * 0.25) + i * 0.33 + idx * 0.1) % 1;
+              let px, py;
+              if (p < 0.7) {
+                const u = p / 0.7;
+                px = 185 - u * 310;
+                py = ySign * 102;
+              } else {
+                const u = (p - 0.7) / 0.3;
+                px = -125 - u * 33;
+                py = ySign * (102 - u * 94);
+              }
+              particles.push({
+                type: "ellipsoid",
+                x: px, y: py, z: 2,
+                rx: 4.2, ry: 4.2,
+                palette: { base: "#14b8a6", light: "#ccfbf1", dark: "#0f766e" },
+                partId: "malpighian_distal",
+                xrayAlpha: 1.0,
+                isInternal: true
+              });
+            }
+          });
+
+          // 3. Reabsorption out of Rectal Pads back into Haemolymph (Top & Bottom)
+          [-1, 1].forEach((ySign) => {
+            for (let i = 0; i < 3; i++) {
+              const p = ((time * 0.38) + i * 0.33) % 1;
+              particles.push({
+                type: "ellipsoid",
+                x: 25 + i * 52,
+                y: ySign * (24 + p * 34),
+                z: 6,
+                rx: 3.8, ry: 3.8,
+                palette: { base: "#2563eb", light: "#dbeafe", dark: "#1e3a8a" },
+                partId: "resorption_arrows",
+                xrayAlpha: 1.0,
+                isInternal: true
+              });
+            }
+          });
+
+          // 4. Dry Uric Acid Pellet moving through Rectum & exiting Anus
+          for (let i = 0; i < 3; i++) {
+            const p = ((time * 0.2) + i * 0.333) % 1;
+            const px = -155 + p * 375;
+            particles.push({
+              type: "ellipsoid",
+              x: px, y: 0, z: 2,
+              rx: 6.2 - p * 1.4,
+              ry: 5.0 - p * 1.0,
+              palette: PAL.uricPellet,
+              partId: "anus",
+              xrayAlpha: 1.0,
+              isInternal: true
+            });
+          }
+        } else if (state.activeModel === "crypto") {
+          // KCl entering Malpighian tubules & H2O drawn out of Rectal Lumen
+          for (let i = 0; i < 4; i++) {
+            const p = ((time * 0.35) + i * 0.25) % 1;
+            const x = 18 + i * 38;
+            // Water moving from central rectal lumen (y=0) outward into perirectal tubules (y=+-28)
+            particles.push({
+              type: "ellipsoid",
+              x, y: -p * 26, z: 6,
+              rx: 3.6, ry: 3.6,
+              palette: { base: "#0284c7", light: "#bae6fd", dark: "#0369a1" },
+              partId: "perirectal_space",
+              xrayAlpha: 1.0,
+              isInternal: true
+            });
+            particles.push({
+              type: "ellipsoid",
+              x, y: p * 26, z: 6,
+              rx: 3.6, ry: 3.6,
+              palette: { base: "#0284c7", light: "#bae6fd", dark: "#0369a1" },
+              partId: "perirectal_space",
+              xrayAlpha: 1.0,
+              isInternal: true
+            });
+          }
+        } else if (state.activeModel === "ion") {
+          // Ions & H2O moving radially inward into Lumen, while Sugars move outward
+          for (let i = 0; i < 6; i++) {
+            const p = ((time * 0.35) + i * 0.166) % 1;
+            const ang = (i / 6) * Math.PI * 2;
+            const isSugarOut = i === 1;
+            const r = isSugarOut ? 34 + p * 75 : 108 - p * 74;
+            particles.push({
+              type: "ellipsoid",
+              x: Math.cos(ang) * r,
+              y: Math.sin(ang) * r,
+              z: 10,
+              rx: 4.5, ry: 4.5,
+              palette: isSugarOut
+                ? { base: "#16a34a", light: "#bbf7d0", dark: "#14532d" }
+                : { base: "#e11d48", light: "#fecdd3", dark: "#881337" },
+              partId: isSugarOut ? "ion_sugar_resorption" : "ion_k_cl",
+              xrayAlpha: 1.0,
+              isInternal: true
+            });
+          }
+        }
+
+        return particles;
+      }
+
+      // Draw Static Physiological Arrows on Canvas (matching Textbook Diagrams)
+      function drawPhysiologicalArrows() {
+        ctx.save();
+        ctx.strokeStyle = "#334155";
+        ctx.fillStyle = "#334155";
+        ctx.lineWidth = 1.6;
+
+        const arrows = [];
+        if (state.activeModel === "general") {
+          // Secretion arrows into upper tubule
+          [-40, 45, 130].forEach((x) => {
+            arrows.push({ x1: x, y1: -136, x2: x, y2: -114 });
+          });
+          // Resorption arrows out of rectum
+          [15, 75, 135].forEach((x) => {
+            arrows.push({ x1: x, y1: -28, x2: x + 14, y2: -44 });
+          });
+          // Flow along upper tubule & hindgut
+          arrows.push({ x1: 60, y1: -102, x2: 25, y2: -102 });
+          arrows.push({ x1: -110, y1: 0, x2: -75, y2: 0 });
+          arrows.push({ x1: 145, y1: 0, x2: 175, y2: 0 });
+        } else if (state.activeModel === "ion") {
+          // Radial ion/water arrows in Cross-Section
+          [
+            { ang: -1.85, inward: true },  // Cl-
+            { ang: -1.35, inward: true },  // K+
+            { ang: -0.35, inward: true },  // Sugars, amino acids
+            { ang:  0.10, inward: true },  // H2O
+            { ang:  0.85, inward: false }, // Sugars resorbed
+            { ang:  1.95, inward: true }   // Proline
+          ].forEach((item) => {
+            const rOuter = 112;
+            const rInner = 38;
+            const r1 = item.inward ? rOuter : rInner;
+            const r2 = item.inward ? rInner : rOuter;
+            arrows.push({
+              x1: Math.cos(item.ang) * r1,
+              y1: Math.sin(item.ang) * r1,
+              x2: Math.cos(item.ang) * r2,
+              y2: Math.sin(item.ang) * r2
+            });
+          });
+        }
+
+        arrows.forEach((ar) => {
+          const a = transform3D(ar.x1, ar.y1, 10);
+          const b = transform3D(ar.x2, ar.y2, 10);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+
+          const angle = Math.atan2(b.y - a.y, b.x - a.x);
+          const head = 6.5;
+          ctx.beginPath();
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(b.x - head * Math.cos(angle - 0.45), b.y - head * Math.sin(angle - 0.45));
+          ctx.lineTo(b.x - head * Math.cos(angle + 0.45), b.y - head * Math.sin(angle + 0.45));
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      // Draw 3D Floating Anatomical Labels & Leader Lines
+      let labelHitBoxes = [];
+      function draw3DLabels() {
+        labelHitBoxes = [];
+        if (state.labelMode === "off") return;
+
+        const visibleOrgans = ORGANS.filter((o) => {
+          if (o.model !== state.activeModel) return false;
+          if (state.labelMode === "selected") {
+            return o.id === state.selectedId || o.id === state.hoveredId;
+          }
+          return state.regionFilter === "all" ? true : o.region === state.regionFilter;
+        });
+
+        const projected = visibleOrgans.map((org) => {
+          const anchor = transform3D(org.anchor3D.x, org.anchor3D.y, org.anchor3D.z);
+          const pos = transform3D(org.label3D.x, org.label3D.y, org.label3D.z);
+          return { org, anchor, pos };
+        }).sort((a, b) => b.pos.z - a.pos.z);
+
+        ctx.save();
+        ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textBaseline = "middle";
+
+        projected.forEach(({ org, anchor, pos }) => {
+          const isSelected = state.selectedId === org.id;
+          const isHovered = state.hoveredId === org.id;
+
+          ctx.strokeStyle = isSelected ? "#0d9488" : "rgba(71, 85, 105, 0.58)";
+          ctx.lineWidth = isSelected ? 1.8 : 1.0;
+          ctx.beginPath();
+          ctx.moveTo(anchor.x, anchor.y);
+          ctx.lineTo(pos.x, pos.y);
+          ctx.stroke();
+
+          ctx.fillStyle = isSelected ? "#0d9488" : org.color;
+          ctx.beginPath();
+          ctx.arc(anchor.x, anchor.y, isSelected ? 3.8 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          const text = state.lang === "hi" ? org.titleHi.split(" (")[0] : org.label;
+          const textW = ctx.measureText(text).width;
+          const pillW = textW + 22;
+          const pillH = 20;
+          const px = pos.x - pillW * 0.5;
+          const py = pos.y - pillH * 0.5;
+
+          ctx.fillStyle = isSelected
+            ? "#0f172a"
+            : isHovered
+            ? "#ffffff"
+            : "rgba(255, 255, 255, 0.94)";
+          ctx.strokeStyle = isSelected
+            ? "#0f172a"
+            : isHovered
+            ? "#0d9488"
+            : "rgba(148, 163, 184, 0.75)";
+          ctx.lineWidth = isSelected || isHovered ? 1.6 : 0.95;
+
+          roundRect(ctx, px, py, pillW, pillH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = org.color;
+          ctx.beginPath();
+          ctx.arc(px + 8.5, pos.y, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = isSelected ? "#ffffff" : "#1e293b";
+          ctx.fillText(text, px + 15, pos.y + 0.5);
+
+          labelHitBoxes.push({
+            x: px, y: py, w: pillW, h: pillH,
+            partId: org.id
+          });
+        });
+
+        ctx.restore();
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      /**
+       * =====================================================================
+       * 5. MAIN ANIMATION RENDER LOOP
+       * =====================================================================
+       */
+      function render(now) {
+        const time = now * 0.001;
+
+        if (state.animGoal) {
+          const g = state.animGoal;
+          const t = Math.min(1, (now - g.startTime) / g.duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          state.yaw = g.sy + (g.ey - g.sy) * ease;
+          state.pitch = g.sp + (g.ep - g.sp) * ease;
+          state.zoom = g.sz + (g.ez - g.sz) * ease;
+          state.panX = g.spx + (g.epx - g.spx) * ease;
+          state.panY = g.spy + (g.epy - g.spy) * ease;
+          document.getElementById("zoom-slider").value = Math.round(state.zoom * 100);
+          if (t >= 1) state.animGoal = null;
+        } else if (state.autoRotate) {
+          state.yaw += 0.011;
+        }
+
+        const deg = (((Math.round((state.yaw * 180) / Math.PI) % 360) + 360) % 360);
+        document.getElementById("angle-readout").textContent = `${deg}°`;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        drawPhysiologicalArrows();
+
+        const baseItems = GEOMETRY[state.activeModel] || GEOMETRY.general;
+        const allItems = baseItems.concat(getAnimatedPhysiologyParticles(time));
+
+        const sorted = allItems.map((item) => {
+          let zDepth = 0;
+          if (item.type === "segment") {
+            const za = transform3D(item.p1.x, item.p1.y, item.p1.z).z;
+            const zb = transform3D(item.p2.x, item.p2.y, item.p2.z).z;
+            zDepth = (za + zb) * 0.5;
+          } else {
+            zDepth = transform3D(item.x, item.y, item.z).z;
+          }
+          if (state.xrayMode && item.isInternal) {
+            zDepth -= 28;
+          }
+          return { item, zDepth };
+        }).sort((a, b) => b.zDepth - a.zDepth);
+
+        hitTargets = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const it = sorted[i].item;
+          if (it.type === "segment") drawShadedSegment(it);
+          else drawShadedEllipsoid(it);
+        }
+
+        draw3DLabels();
+        ctx.restore();
+
+        requestAnimationFrame(render);
+      }
+
+      /**
+       * =====================================================================
+       * 6. MOUSE & TOUCH INTERACTION (360° ROTATE, ZOOM, PAN, CLICK)
+       * =====================================================================
+       */
+      let isDragging = false;
+      let dragButton = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let downX = 0;
+      let downY = 0;
+      let pinchDist = 0;
+
+      function getHitPart(clientX, clientY) {
+        for (let i = labelHitBoxes.length - 1; i >= 0; i--) {
+          const b = labelHitBoxes[i];
+          if (clientX >= b.x && clientX <= b.x + b.w && clientY >= b.y && clientY <= b.y + b.h) {
+            return b.partId;
+          }
+        }
+        let bestPart = null;
+        let bestZ = Infinity;
+        for (let i = 0; i < hitTargets.length; i++) {
+          const h = hitTargets[i];
+          let dist = Infinity;
+          if (h.type === "circle") {
+            dist = Math.hypot(clientX - h.x, clientY - h.y);
+          } else {
+            dist = pointToSegmentDist(clientX, clientY, h.x1, h.y1, h.x2, h.y2);
+          }
+          if (dist <= h.radius && h.z < bestZ) {
+            bestZ = h.z;
+            bestPart = h.partId;
+          }
+        }
+        return bestPart;
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function setZoom(newZoom) {
+        state.zoom = Math.max(0.45, Math.min(2.6, newZoom));
+        document.getElementById("zoom-slider").value = Math.round(state.zoom * 100);
+      }
+
+      canvas.addEventListener("mousedown", (e) => {
+        state.animGoal = null;
+        isDragging = true;
+        dragButton = e.button;
+        lastX = downX = e.clientX;
+        lastY = downY = e.clientY;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          if (dragButton === 2 || e.shiftKey) {
+            state.panX += dx;
+            state.panY += dy;
+          } else {
+            state.yaw += dx * 0.0085;
+            state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0075));
+          }
+        } else {
+          const hit = getHitPart(e.clientX, e.clientY);
+          state.hoveredId = hit;
+          canvas.style.cursor = hit ? "pointer" : "grab";
+        }
+      });
+
+      window.addEventListener("mouseup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+          const hit = getHitPart(e.clientX, e.clientY);
+          if (hit) selectOrgan(hit, false);
+        }
+      });
+
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.animGoal = null;
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        setZoom(state.zoom * factor);
+      }, { passive: false });
+
+      canvas.addEventListener("touchstart", (e) => {
+        state.animGoal = null;
+        if (e.touches.length === 1) {
+          isDragging = true;
+          lastX = downX = e.touches[0].clientX;
+          lastY = downY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchDist = Math.hypot(dx, dy);
+          lastX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          lastY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && isDragging) {
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          state.yaw += dx * 0.0095;
+          state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0085));
+        } else if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (pinchDist > 0) {
+            setZoom(state.zoom * (dist / pinchDist));
+          }
+          pinchDist = dist;
+
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+          state.panX += midX - lastX;
+          state.panY += midY - lastY;
+          lastX = midX;
+          lastY = midY;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", (e) => {
+        if (e.changedTouches.length === 1 && isDragging) {
+          const tx = e.changedTouches[0].clientX;
+          const ty = e.changedTouches[0].clientY;
+          if (Math.hypot(tx - downX, ty - downY) < 8) {
+            const hit = getHitPart(tx, ty);
+            if (hit) selectOrgan(hit, false);
+          }
+        }
+        isDragging = false;
+        pinchDist = 0;
+      });
+
+      /**
+       * =====================================================================
+       * 7. STUDY CARD, MODEL SWITCHING & UI WIRING
+       * =====================================================================
+       */
+      const chipsGrid = document.getElementById("chips-grid");
+
+      function renderChips() {
+        chipsGrid.innerHTML = "";
+        ORGANS.filter((o) =>
+          state.regionFilter === "all" ? true : o.region === state.regionFilter
+        ).forEach((org) => {
+          const chip = document.createElement("button");
+          chip.className = "chip" + (org.id === state.selectedId ? " active" : "");
+          chip.dataset.id = org.id;
+          const chipText = state.lang === "hi" ? org.titleHi.split(" (")[0] : org.label;
+          chip.innerHTML = `<span class="chip-dot" style="background:${org.color}"></span><span>${chipText}</span>`;
+          chip.addEventListener("click", () => selectOrgan(org.id, true));
+          chipsGrid.appendChild(chip);
+        });
+      }
+
+      function animateCamera(yaw, pitch, zoom, panX, panY) {
+        state.animGoal = {
+          startTime: performance.now(),
+          duration: 500,
+          sy: state.yaw, ey: yaw,
+          sp: state.pitch, ep: pitch,
+          sz: state.zoom, ez: zoom,
+          spx: state.panX, epx: panX,
+          spy: state.panY, epy: panY
+        };
+      }
+
+      function switchActiveModel(modelKey) {
+        state.activeModel = modelKey;
+        document.querySelectorAll(".model-switch-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.model === modelKey);
+        });
+      }
+
+      function renderStudyCard() {
+        const idx = ORGANS.findIndex((o) => o.id === state.selectedId);
+        const org = idx >= 0 ? ORGANS[idx] : ORGANS[1];
+        document.getElementById("info-dot").style.background = org.color;
+        document.getElementById("step-counter").textContent = `${(idx >= 0 ? idx + 1 : 2)} / ${ORGANS.length} • ${org.region.toUpperCase()}`;
+
+        const titleEl = document.getElementById("info-title");
+        const badgesEl = document.getElementById("meta-badges");
+        const descEl = document.getElementById("info-desc");
+
+        const regClass =
+          org.region === "tubules"
+            ? "meta-tubules"
+            : org.region === "hindgut"
+            ? "meta-hindgut"
+            : "meta-crypto";
+
+        badgesEl.innerHTML = `
+          <span class="meta-pill ${regClass}">${org.badge1}</span>
+          <span class="meta-pill meta-neutral">${org.badge2}</span>
+        `;
+
+        if (state.lang === "en") {
+          titleEl.textContent = org.titleEn;
+          descEl.innerHTML = `<div class="lang-box en"><span class="lang-tag">Anatomy & Osmoregulation</span>${org.en}</div>`;
+        } else if (state.lang === "hi") {
+          titleEl.textContent = org.titleHi;
+          descEl.innerHTML = `<div class="lang-box hi"><span class="lang-tag">संरचना और कार्य</span>${org.hi}</div>`;
+        } else {
+          titleEl.textContent = `${org.titleEn} • ${org.titleHi}`;
+          descEl.innerHTML = `
+            <div class="lang-box en"><span class="lang-tag">English</span>${org.en}</div>
+            <div class="lang-box hi"><span class="lang-tag">हिन्दी व्याख्या</span>${org.hi}</div>
+          `;
+        }
+
+        renderChips();
+      }
+
+      function selectOrgan(id, shouldZoom) {
+        state.selectedId = id;
+        const org = ORGANS.find((o) => o.id === id);
+        if (!org) return;
+
+        // Automatically switch 3D scene to the model containing this organ
+        if (org.model && state.activeModel !== org.model) {
+          switchActiveModel(org.model);
+        }
+
+        // Automatically turn on X-Ray when inspecting internal Rectal Pads or Perirectal tubules
+        if ((id === "rectal_pads" || id === "perirectal_space") && !state.xrayMode) {
+          state.xrayMode = true;
+          document.getElementById("btn-xray").classList.add("active-purple");
+        }
+
+        if (state.activeTab !== "organ") {
+          switchTab("organ");
+        }
+
+        renderStudyCard();
+
+        if (state.collapsed) {
+          state.collapsed = false;
+          document.getElementById("info-body").style.display = "block";
+          document.getElementById("btn-collapse").textContent = "▾";
+        }
+
+        if (shouldZoom && org.focus) {
+          animateCamera(state.yaw, state.pitch, org.focus.zoom, -org.focus.x * 0.65 + 35, -org.focus.y * 0.65 + 16);
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll(".card-tab").forEach((t) => {
+          t.classList.toggle("active", t.dataset.tab === tabName);
+        });
+        document.getElementById("tab-organ").style.display = tabName === "organ" ? "block" : "none";
+        document.getElementById("tab-notes").style.display = tabName === "notes" ? "block" : "none";
+        document.getElementById("stepper-bar").style.display = tabName === "organ" ? "flex" : "none";
+      }
+
+      document.querySelectorAll(".card-tab").forEach((tab) => {
+        tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+      });
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.regionFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          if (state.labelMode === "off") {
+            state.labelMode = "all";
+            btnLabels.textContent = "🏷️ Text: All";
+            btnLabels.className = "btn active-blue";
+          }
+          renderChips();
+        });
+      });
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.lang = btn.dataset.lang;
+          document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderStudyCard();
+        });
+      });
+
+      // Top-right 3D Sub-Model Switcher
+      document.querySelectorAll(".model-switch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = btn.dataset.model;
+          switchActiveModel(m);
+          if (m === "general") {
+            selectOrgan("malpighian_distal", false);
+            animateCamera(0.28, 0.16, 0.95, 35, 16);
+          } else if (m === "crypto") {
+            state.xrayMode = true;
+            document.getElementById("btn-xray").classList.add("active-purple");
+            selectOrgan("perirectal_space", false);
+            animateCamera(0.25, 0.14, 1.0, 35, 16);
+          } else if (m === "ion") {
+            selectOrgan("ion_k_cl", false);
+            animateCamera(0.22, 0.16, 1.05, 35, 16);
+          }
+        });
+      });
+
+      // 3-Way Label Display Switcher
+      const btnLabels = document.getElementById("btn-labels");
+      btnLabels.addEventListener("click", () => {
+        if (state.labelMode === "all") {
+          state.labelMode = "selected";
+          btnLabels.textContent = "🎯 Text: Quiz";
+          btnLabels.className = "btn active-purple";
+        } else if (state.labelMode === "selected") {
+          state.labelMode = "off";
+          btnLabels.textContent = "🏷️ Text: OFF";
+          btnLabels.className = "btn";
+        } else {
+          state.labelMode = "all";
+          btnLabels.textContent = "🏷️ Text: All";
+          btnLabels.className = "btn active-blue";
+        }
+      });
+
+      // Prev / Next Stepper
+      document.getElementById("btn-prev-organ").addEventListener("click", () => {
+        const idx = ORGANS.findIndex((o) => o.id === state.selectedId);
+        const prevIdx = (idx - 1 + ORGANS.length) % ORGANS.length;
+        selectOrgan(ORGANS[prevIdx].id, true);
+      });
+
+      document.getElementById("btn-next-organ").addEventListener("click", () => {
+        const idx = ORGANS.findIndex((o) => o.id === state.selectedId);
+        const nextIdx = (idx + 1) % ORGANS.length;
+        selectOrgan(ORGANS[nextIdx].id, true);
+      });
+
+      // X-Ray toggle
+      const btnXray = document.getElementById("btn-xray");
+      btnXray.addEventListener("click", () => {
+        state.xrayMode = !state.xrayMode;
+        btnXray.classList.toggle("active-purple", state.xrayMode);
+      });
+
+      // Excretion & Reabsorption Flow toggle
+      const btnFlow = document.getElementById("btn-flow");
+      btnFlow.addEventListener("click", () => {
+        state.physFlow = !state.physFlow;
+        btnFlow.classList.toggle("active-teal", state.physFlow);
+        if (state.physFlow && !state.xrayMode) {
+          state.xrayMode = true;
+          btnXray.classList.add("active-purple");
+        }
+      });
+
+      // Auto-Rotate toggle
+      const btnRotate = document.getElementById("btn-rotate");
+      btnRotate.addEventListener("click", () => {
+        state.autoRotate = !state.autoRotate;
+        btnRotate.classList.toggle("active", state.autoRotate);
+      });
+
+      // Zoom Slider & Buttons
+      const zoomSlider = document.getElementById("zoom-slider");
+      zoomSlider.addEventListener("input", () => {
+        state.animGoal = null;
+        state.zoom = Number(zoomSlider.value) / 100;
+      });
+
+      document.getElementById("btn-zoom-in").addEventListener("click", () => setZoom(state.zoom * 1.18));
+      document.getElementById("btn-zoom-out").addEventListener("click", () => setZoom(state.zoom * 0.85));
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        animateCamera(0, 0.08, 0.95, 35, 16);
+      });
+
+      document.getElementById("btn-focus").addEventListener("click", () => {
+        selectOrgan(state.selectedId, true);
+      });
+
+      document.getElementById("btn-collapse").addEventListener("click", () => {
+        state.collapsed = !state.collapsed;
+        document.getElementById("info-body").style.display = state.collapsed ? "none" : "block";
+        document.getElementById("btn-collapse").textContent = state.collapsed ? "▴" : "▾";
+      });
+
+      // Bottom Camera View Presets
+      const PRESETS = {
+        overview: { model: "general", yaw: 0.42,  pitch: 0.22, zoom: 0.96, panX: 35,   panY: 16, organ: "malpighian_distal" },
+        front:    { model: "general", yaw: 0.0,   pitch: 0.06, zoom: 0.95, panX: 35,   panY: 16, organ: "ileum_colon" },
+        tubule:   { model: "general", yaw: 0.18,  pitch: 0.14, zoom: 1.52, panX: 15,   panY: 125, organ: "malpighian_distal" },
+        rectal:   { model: "general", yaw: -0.26, pitch: 0.16, zoom: 1.58, panX: -55,  panY: 16, organ: "rectal_pads" },
+        crypto:   { model: "crypto",  yaw: 0.25,  pitch: 0.16, zoom: 1.0,  panX: 35,   panY: 16, organ: "perirectal_space" },
+        ion:      { model: "ion",     yaw: 0.22,  pitch: 0.16, zoom: 1.05, panX: 35,   panY: 16, organ: "ion_k_cl" }
+      };
+
+      document.querySelectorAll(".view-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.view];
+          if (!p) return;
+          document.querySelectorAll(".view-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          switchActiveModel(p.model);
+          selectOrgan(p.organ, false);
+          if (p.view === "rectal" || p.model === "crypto") {
+            state.xrayMode = true;
+            btnXray.classList.add("active-purple");
+          }
+          animateCamera(p.yaw, p.pitch, p.zoom, p.panX, p.panY);
+        });
+      });
+
+      renderStudyCard();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

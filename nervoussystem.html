@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CNS of Generalised Insect (Page 94) — 3D Interactive Anatomy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 56% 48%, #ffffff 0%, #f1f5f9 64%, #e2e8f0 100%);
+      color: #0f172a;
+      user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas#scene3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas#scene3d:active {
+      cursor: grabbing;
+    }
+
+    /* Dark Slate Top Header Bar */
+    .top-bar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.24);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #fbbf24;
+    }
+
+    .btn.active-blue {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    .btn.active-purple {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #8b5cf6;
+    }
+
+    .btn.active-amber {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #fbbf24;
+    }
+
+    .btn.active-emerald {
+      background: #059669;
+      color: #ffffff;
+      border-color: #10b981;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      background: #1e293b;
+      padding: 2px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    /* 4-View Diagram Switcher Pill (Top-Right) */
+    .mode-pill-bar {
+      position: fixed;
+      top: 68px;
+      right: 58px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 5px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .model-switch-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .model-switch-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .model-switch-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Right Zoom Slider & Angle Controls */
+    .zoom-controls {
+      position: fixed;
+      top: 68px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 7px 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .zoom-slider-wrap {
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="range"].vertical-zoom {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 78px;
+      height: 5px;
+      background: #cbd5e1;
+      border-radius: 4px;
+      transform: rotate(-90deg);
+      cursor: pointer;
+    }
+
+    input[type="range"].vertical-zoom::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #d97706;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+
+    .angle-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #b45309;
+      text-align: center;
+    }
+
+    /* Interactive Study Card */
+    .info-card {
+      position: fixed;
+      top: 68px;
+      left: 12px;
+      width: 375px;
+      max-width: calc(100vw - 24px);
+      z-index: 22;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    .info-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .info-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #eab308;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .info-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    /* Card Tabs */
+    .card-tabs {
+      display: flex;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 4px 8px 0;
+      gap: 6px;
+    }
+
+    .card-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .card-tab.active {
+      color: #0f172a;
+      border-bottom-color: #d97706;
+      background: #ffffff;
+      border-radius: 8px 8px 0 0;
+    }
+
+    /* Sequential Stepper Bar */
+    .stepper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .step-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .step-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .step-counter {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .info-body {
+      padding: 11px 13px;
+      max-height: calc(100vh - 185px);
+      overflow-y: auto;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .meta-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .meta-head    { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .meta-thorax  { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .meta-abdomen { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
+    .meta-neutral { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+    .lang-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .lang-box.en {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+
+    .lang-box.hi {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #1e293b;
+    }
+
+    .lang-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .lang-box.en .lang-tag { color: #b45309; }
+    .lang-box.hi .lang-tag { color: #0369a1; }
+
+    /* Region Filter Chips */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 8px 0 6px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .filter-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4.5px;
+    }
+
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 10.8px;
+      font-weight: 600;
+      padding: 4px 7.5px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover {
+      background: #e2e8f0;
+    }
+
+    .chip.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Textbook Notes Cards */
+    .note-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-size: 11.8px;
+      line-height: 1.48;
+      color: #1e293b;
+    }
+
+    .note-card h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .note-card ul {
+      padding-left: 16px;
+    }
+
+    .note-card li {
+      margin-bottom: 3px;
+    }
+
+    .eq-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 7px;
+      padding: 6px 8px;
+      margin: 5px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.8px;
+      color: #92400e;
+      line-height: 1.45;
+    }
+
+    /* Bottom Camera View Presets Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      max-width: calc(100vw - 24px);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      border-radius: 15px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.1);
+      overflow-x: auto;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .view-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .view-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    @media (max-width: 880px) {
+      .brand-text p, .mode-pill-bar {
+        display: none;
+      }
+      .info-card {
+        top: auto;
+        bottom: 58px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+      }
+      .info-body {
+        max-height: 165px;
+      }
+      .zoom-controls {
+        top: 66px;
+        right: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 100% Self-Contained HTML5 Canvas 3D Renderer -->
+    <canvas id="scene3d"></canvas>
+
+    <!-- Dark Slate Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🧠</div>
+        <div class="brand-text">
+          <h1>Insect Nervous System & Neuron Anatomy (Page 94 — 3D)</h1>
+          <p>Switch 1–4 Views (CNS in Insect, Reflex Arc, Neuron Types, Full Page 94) • Drag 360° • Click Labels</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="lang-group" title="Switch Text Language / भाषा बदलें">
+          <button class="lang-btn active" data-lang="both">EN + हिं</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+
+        <button id="btn-labels" class="btn active-blue" title="Cycle 3D Text Mode: All Labels → Quiz Mode → Labels OFF">
+          🏷️ Text: All
+        </button>
+
+        <button id="btn-body" class="btn active-emerald" title="Switch Insect Body Shell: Translucent → X-Ray Wireframe → CNS Only">
+          🐛 Body: Translucent
+        </button>
+
+        <button id="btn-flow" class="btn active-amber" title="Animate Nerve Impulse Conduction & Synaptic Acetylcholine Release">
+          ⚡ Impulse Flow
+        </button>
+
+        <button id="btn-rotate" class="btn" title="Auto-Rotate 360°">
+          🔄 360° Spin
+        </button>
+      </div>
+    </header>
+
+    <!-- 4-Diagram View Switcher Pill (Shortcuts: 1, 2, 3, 4) -->
+    <div class="mode-pill-bar">
+      <button class="model-switch-btn active" data-model="cns" title="Shortcut: 1">1. CNS in Insect</button>
+      <button class="model-switch-btn" data-model="reflex" title="Shortcut: 2">2. Reflex Arc</button>
+      <button class="model-switch-btn" data-model="neurons" title="Shortcut: 3">3. Neuron Types</button>
+      <button class="model-switch-btn" data-model="full_sheet" title="Shortcut: 4">4. Full Page 94</button>
+    </div>
+
+    <!-- Right Zoom Slider & Angle Controls -->
+    <div class="zoom-controls">
+      <button id="btn-zoom-in" class="zoom-btn" title="Zoom In">+</button>
+      <div class="zoom-slider-wrap">
+        <input id="zoom-slider" class="vertical-zoom" type="range" min="45" max="260" value="96" title="Zoom Level" />
+      </div>
+      <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out">−</button>
+      <div id="angle-readout" class="angle-badge">0°</div>
+      <button id="btn-reset" class="zoom-btn" style="font-size:13px;" title="Reset View">⌂</button>
+    </div>
+
+    <!-- Interactive Study Card -->
+    <aside class="info-card" id="info-card">
+      <div class="info-header">
+        <div class="info-title-wrap">
+          <span class="info-dot" id="info-dot"></span>
+          <div class="info-title" id="info-title">Brain (Supraesophageal Ganglion)</div>
+        </div>
+        <div class="info-actions">
+          <button id="btn-focus" class="mini-btn" title="Zoom to Selected Structure">Zoom</button>
+          <button id="btn-collapse" class="mini-btn" title="Minimize/Expand">▾</button>
+        </div>
+      </div>
+
+      <div class="card-tabs">
+        <button class="card-tab active" data-tab="organ">🔬 Structure Info</button>
+        <button class="card-tab" data-tab="notes">📖 Chapter 18 Notes</button>
+      </div>
+
+      <div class="stepper-bar" id="stepper-bar">
+        <button id="btn-prev-organ" class="step-btn" title="Previous Structure">◀ Prev</button>
+        <span class="step-counter" id="step-counter">1 / 11 • Head CNS</span>
+        <button id="btn-next-organ" class="step-btn" title="Next Structure">Next ▶</button>
+      </div>
+
+      <div class="info-body" id="info-body">
+        <!-- Tab 1: Selected Organ Explanation + Clickable Chips -->
+        <div id="tab-organ">
+          <div class="meta-badges" id="meta-badges"></div>
+          <div id="info-desc"></div>
+
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all">All (26)</button>
+            <button class="filter-btn" data-filter="cns">CNS in Insect</button>
+            <button class="filter-btn" data-filter="reflex">Reflex Arc</button>
+            <button class="filter-btn" data-filter="neurons">Neuron Types</button>
+          </div>
+          <div class="chips-grid" id="chips-grid"></div>
+        </div>
+
+        <!-- Tab 2: Complete Chapter 18 Textbook Notes (Pages 92–95) -->
+        <div id="tab-notes" style="display:none;">
+          <div class="note-card">
+            <h4>🧠 1. Central Nervous System (CNS — Page 93)</h4>
+            <ul>
+              <li><strong>Double Ganglionic Chain:</strong> Double series of nerve centers (<em>ganglia</em>) connected longitudinally by <em>connectives</em> and transversely by <em>commissures</em>.</li>
+              <li><strong>a. Brain (3 Cephalic Neuromeres):</strong>
+                <br>• <em>Protocerebrum:</em> Largest; innervates compound eyes & ocelli.
+                <br>• <em>Deutocerebrum:</em> Beneath protocerebrum; innervates antennae.
+                <br>• <em>Tritocerebrum:</em> Bilobed; innervates labrum & links to frontal ganglion.
+              </li>
+              <li><strong>b. Ventral Nerve Cord:</strong> Median chain of segmental ganglia beneath oesophagus.</li>
+              <li><strong>c. Subesophageal Ganglia:</strong> Last 3 cephalic neuromeres; innervates <em>mandibles, maxillae & labium</em>.</li>
+              <li><strong>d. Thoracic Ganglia (1, 2, 3):</strong> 3 pairs (largest ganglia); innervate <em>legs & flight muscles</em>.</li>
+              <li><strong>e. Abdominal Ganglia (1–6):</strong> Maximum 8 pairs (reduced by fusion); innervate <em>spiracles</em> & abdominal segments.</li>
+              <li><strong>f. Caudal / Thoraco-abdominal Ganglia:</strong> Fused terminal ganglion innervating <em>genital organs & cerci</em>.</li>
+            </ul>
+          </div>
+
+          <div class="note-card">
+            <h4>🫀 2. Visceral (Sympathetic) Nervous System (Page 95)</h4>
+            <ul>
+              <li><strong>(1) Stomodeal / Stomatogastric:</strong> Includes <em>Frontal ganglion</em>, <em>Hypocerebral ganglion</em>, brain, aorta, foregut, and endocrine glands (<em>Corpora cardiaca</em> & <em>Corpora allata</em>).</li>
+              <li><strong>(2) Ventral Visceral:</strong> Associated with the ventral nerve cord.</li>
+              <li><strong>(3) Caudal Visceral:</strong> Posterior abdomen innervating hindgut, reproductive organs & spiracles.</li>
+            </ul>
+          </div>
+
+          <div class="note-card">
+            <h4>⚡ Impulse Conduction & Peripheral System (Pages 92–95)</h4>
+            <ul>
+              <li><strong>Axonic Conduction:</strong> Electrical response caused by ionic differences across the axon membrane.</li>
+              <li><strong>Synaptic Conduction:</strong> Chemical transmission across synaptic gap via Acetylcholine:</li>
+            </ul>
+            <div class="eq-box">
+              Acetyl Co-A + Choline —(Choline acetylase)→ Acetyl Choline<br/>
+              Acetyl Choline + Water —(Acetyl choline esterase)→ Choline + Acetic Acid
+            </div>
+            <ul>
+              <li><strong>Peripheral Nervous System (PNS):</strong> All <em>motor neuron axons</em> radiating from CNS/VNS ganglia to muscles + <em>sensory neurons</em> from cuticular sense organs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Camera View Presets -->
+    <nav class="bottom-bar">
+      <button class="view-btn active" data-view="cns">1. CNS in Insect</button>
+      <button class="view-btn" data-view="dorsal">Dorsal Ladder View</button>
+      <button class="view-btn" data-view="reflex">2. Reflex Arc</button>
+      <button class="view-btn" data-view="neurons">3. Neuron Types</button>
+      <button class="view-btn" data-view="full_sheet">4. Full Page 94</button>
+      <button class="view-btn" data-view="perspective">3D Angle</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * =====================================================================
+       * 1. ALL 26 ANATOMICAL STRUCTURES ACROSS ALL 3 DIAGRAMS ON PAGE 94
+       *    - Group 'cns': CNS of Generalised Insect (inside 3D Insect Body)
+       *    - Group 'reflex': Reflex Arc & Ganglion Synapse
+       *    - Group 'neurons': a) Monopolar, b) Bipolar, c) Multipolar
+       * =====================================================================
+       */
+      const ORGANS = [
+        // --- DIAGRAM 1: CNS OF GENERALISED INSECT (11 Structures) ---
+        {
+          id: "brain",
+          label: "Brain",
+          titleEn: "Brain (Supraesophageal Ganglion)",
+          titleHi: "मस्तिष्क (Brain — त्रिखंडीय)",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • Dorsal Head Capsule",
+          badge2: "Proto-, Deuto- & Tritocerebrum",
+          color: "#eab308",
+          label3D: { x: -242, y: -112, z: 16 },
+          anchor3D: { x: -194, y: -32, z: 8 },
+          focus: { x: -185, y: -20, zoom: 1.75 },
+          en: "Located dorsally inside the head capsule above the esophagus. Formed by fusion of the first three cephalic neuromeres: Protocerebrum (compound eyes & ocelli), Deutocerebrum (antennae), and bilobed Tritocerebrum (labrum).",
+          hi: "सिर (head) के ऊपरी भाग में ग्रासनली (esophagus) के ठीक ऊपर स्थित। यह तीन खंडों से बना है: प्रोटोसेरेब्रम (नेत्र), ड्यूटोसेरेब्रम (श्रृंगिका/एंटीना), और ट्राइटोसेरेब्रम (लेब्रम)।"
+        },
+        {
+          id: "frontal_ganglion",
+          label: "Frontal ganglion",
+          titleEn: "Frontal Ganglion (Stomodeal Visceral System)",
+          titleHi: "फ्रंटल गैंग्लियन (Frontal Ganglion)",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • Pre-Cerebral Head",
+          badge2: "Stomatogastric Visceral System",
+          color: "#f97316",
+          label3D: { x: -268, y: 78, z: 18 },
+          anchor3D: { x: -214, y: -16, z: 10 },
+          focus: { x: -195, y: -15, zoom: 1.85 },
+          en: "Small median ganglion positioned in front of the brain on the dorsal wall of the pharynx/foregut, linked to the tritocerebrum by frontal connectives and sending the recurrent nerve backward beneath the brain.",
+          hi: "मस्तिष्क के ठीक आगे ग्रसनी के ऊपर स्थित छोटा गैंग्लियन, जो फ्रंटल कनेक्टिव्स द्वारा मस्तिष्क से जुड़ा रहता है और पीछे रिकरेंट तंत्रिका भेजता है।"
+        },
+        {
+          id: "hypocerebral_ganglion",
+          label: "Hypocerebral ganglion",
+          titleEn: "Hypocerebral Ganglion",
+          titleHi: "हाइपोसेरेब्रल गैंग्लियन (Hypocerebral Ganglion)",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • Posterior Head",
+          badge2: "Linked to Corpora Cardiaca/Allata",
+          color: "#fb923c",
+          label3D: { x: -212, y: -146, z: 16 },
+          anchor3D: { x: -168, y: -22, z: 8 },
+          focus: { x: -175, y: -20, zoom: 1.85 },
+          en: "Small median ganglion of the stomodeal visceral system situated immediately behind the brain along the recurrent nerve above the esophagus, closely associated with endocrine glands (Corpora cardiaca & Corpora allata).",
+          hi: "मस्तिष्क के ठीक पीछे ग्रासनली के ऊपर स्थित आंतरीय तंत्रिका तंत्र का गैंग्लियन, जो अंतःस्रावी अंगों (Corpora cardiaca व Corpora allata) से जुड़ा होता है।"
+        },
+        {
+          id: "circumesophageal_connectives",
+          label: "Circum oesophageal connectives",
+          titleEn: "Circumesophageal Connectives",
+          titleHi: "सर्कमईसोफेजियल कनेक्टिव्स",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • Nerve Collar Around Esophagus",
+          badge2: "Brain → Subesophageal Ganglion",
+          color: "#d97706",
+          label3D: { x: -115, y: -146, z: 18 },
+          anchor3D: { x: -178, y: -14, z: 10 },
+          focus: { x: -175, y: -12, zoom: 1.85 },
+          en: "Paired lateral nerve fiber tracts passing around both sides of the esophagus (foregut) to connect the dorsal Brain with the ventral Subesophageal ganglion.",
+          hi: "ग्रासनली (esophagus) के दाएं और बाएं दोनों ओर से घेरा बनाकर पृष्ठीय मस्तिष्क को अधर सबईसोफेजियल गैंग्लियन से जोड़ने वाले तंत्रिका तंतु।"
+        },
+        {
+          id: "subesophageal_ganglion",
+          label: "Suboesophageal ganglion",
+          titleEn: "Subesophageal Ganglion",
+          titleHi: "सबईसोफेजियल गैंग्लियन",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • Ventral Head",
+          badge2: "Innervates Mandibles, Maxillae & Labium",
+          color: "#ca8a04",
+          label3D: { x: -25, y: -146, z: 16 },
+          anchor3D: { x: -162, y: 4, z: 8 },
+          focus: { x: -160, y: -5, zoom: 1.8 },
+          en: "Ventral ganglion in the posterior head capsule below the esophagus, formed by fusion of the last three cephalic neuromeres. It innervates the mouthparts (mandibles, maxillae, and labium).",
+          hi: "सिर के निचले पिछले भाग में ग्रासनली के नीचे स्थित गैंग्लियन। यह पिछले तीन शिरो-खंडों के संलयन से बनता है और मुखांगों (mandibles, maxillae, labium) को नियंत्रित करता है।"
+        },
+        {
+          id: "esophagus_tube",
+          label: "Oesophagus (Foregut passing through ring)",
+          titleEn: "Esophagus / Foregut (Reference Tube)",
+          titleHi: "ग्रासनली (Oesophagus — संदर्भ नली)",
+          region: "cns",
+          model: "cns",
+          badge1: "Passes Through Nerve Ring",
+          badge2: "Between Brain & Subesophageal Ganglion",
+          color: "#10b981",
+          label3D: { x: -158, y: 112, z: 18 },
+          anchor3D: { x: -152, y: -8, z: 6 },
+          focus: { x: -165, y: -10, zoom: 1.8 },
+          en: "The anterior digestive tube passing directly between the dorsal Brain and ventral Subesophageal ganglion through the collar formed by the paired circumesophageal connectives.",
+          hi: "आहार नाल की ग्रासनली जो ऊपरी मस्तिष्क और निचले सबईसोफेजियल गैंग्लियन के बीच से तथा सर्कमईसोफेजियल कनेक्टिव्स के छल्ले के भीतर से होकर गुजरती है।"
+        },
+        {
+          id: "thoracic_ganglion",
+          label: "Thoracic ganglion (1, 2, 3)",
+          titleEn: "Thoracic Ganglia (1: Pro-, 2: Meso-, 3: Metathoracic)",
+          titleHi: "वक्षीय गैंग्लिया (Thoracic Ganglia — 1, 2, 3)",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • 3 Large Paired Ganglia",
+          badge2: "Innervates Legs & Flight Muscles",
+          color: "#0284c7",
+          label3D: { x: -65, y: -96, z: 20 },
+          anchor3D: { x: -68, y: 14, z: 12 },
+          focus: { x: -68, y: 12, zoom: 1.65 },
+          en: "Three large paired segmental ganglia (numbered 1, 2, 3) located ventrally inside the prothorax, mesothorax, and metathorax. They are the largest ganglia in the body and innervate the legs and flight muscles.",
+          hi: "वक्ष के तीनों खंडों में नीचे की ओर स्थित तीन बड़े युग्मित गैंग्लिया (1, 2, 3)। ये पूरे शरीर के सबसे बड़े गैंग्लिया हैं और तीनों जोड़ी पैरों व पंखों की मांसपेशियों को नियंत्रित करते हैं।"
+        },
+        {
+          id: "longitudinal_connectives",
+          label: "Longitudinal connectives",
+          titleEn: "Longitudinal Connectives (Double Ventral Nerve Cord)",
+          titleHi: "अनुदैर्ध्य संयोजक (Longitudinal Connectives)",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • Paired Ventral Tracts",
+          badge2: "Links Thoracic & Abdominal Ganglia",
+          color: "#0ea5e9",
+          label3D: { x: 62, y: -146, z: 16 },
+          anchor3D: { x: -6, y: 12, z: 10 },
+          focus: { x: 0, y: 12, zoom: 1.65 },
+          en: "Paired parallel longitudinal tracts of nerve fibers running along the ventral floor of the body cavity to link the subesophageal, thoracic (1–3), and abdominal (1–6) ganglia.",
+          hi: "शरीर गुहा के निचले तल पर चलने वाले युग्मित समानांतर तंत्रिका तंतु, जो वक्षीय (1–3) और उदरीय (1–6) गैंग्लिया को आपस में जोड़ते हैं।"
+        },
+        {
+          id: "abdominal_ganglion",
+          label: "Abdominal ganglion (1, 2, 3, 4, 5, 6)",
+          titleEn: "Abdominal Ganglia (Segmented Chain 1–6)",
+          titleHi: "उदरीय गैंग्लिया (Abdominal Ganglia — 1 से 6)",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • 6 Segmental Ganglia",
+          badge2: "Innervates Spiracles & Segments",
+          color: "#e11d48",
+          label3D: { x: 108, y: -96, z: 20 },
+          anchor3D: { x: 96, y: 12, z: 12 },
+          focus: { x: 95, y: 12, zoom: 1.65 },
+          en: "Six segmental ganglia (numbered 1 to 6) arranged along the ventral floor of the abdomen. They send lateral segmental nerves to the abdominal body wall, viscera, and spiracles.",
+          hi: "उदर के निचले भाग में क्रम से स्थित 6 उदरीय गैंग्लिया (1 से 6)। ये उदर के खंडों और श्वास रंध्रों (spiracles) को तंत्रिकाएं भेजते हैं।"
+        },
+        {
+          id: "caudal_ganglion",
+          label: "Caudal ganglion",
+          titleEn: "Caudal Ganglion (Terminal Compound Ganglion)",
+          titleHi: "कॉडल गैंग्लियन (Caudal Ganglion)",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • Posterior Abdomen Tip",
+          badge2: "Innervates Genitalia & Cerci",
+          color: "#be1239",
+          label3D: { x: 228, y: -112, z: 18 },
+          anchor3D: { x: 188, y: 10, z: 10 },
+          focus: { x: 175, y: 10, zoom: 1.75 },
+          en: "The terminal compound ganglion at the posterior end of the ventral nerve cord, formed by fusion of posterior abdominal neuromeres. It innervates the hindgut, reproductive organs, ovipositor, and cerci.",
+          hi: "अधर तंत्रिका रज्जु के अंतिम छोर पर स्थित यौगिक गैंग्लियन, जो पश्चांत्र, जननांगों (genital organs) और सरसाई (cerci) को तंत्रिकाएं भेजता है।"
+        },
+        {
+          id: "insect_body_shell",
+          label: "Translucent Insect Body (Head, Thorax, Abdomen)",
+          titleEn: "Insect Exoskeleton (Head, 3-Segmented Thorax & Abdomen)",
+          titleHi: "कीट का बाह्य कंकाल (सिर, वक्ष और उदर)",
+          region: "cns",
+          model: "cns",
+          badge1: "CNS • Anatomical Body Context",
+          badge2: "Compound Eyes, Legs, Spiracles & Cerci",
+          color: "#16a34a",
+          label3D: { x: 165, y: 104, z: 16 },
+          anchor3D: { x: 125, y: -26, z: 14 },
+          focus: { x: 0, y: 0, zoom: 0.96 },
+          en: "Translucent 3D insect body showing how the Central Nervous System lies along the ventral haemocoel floor (beneath the gut) in the thorax and abdomen, while the Brain sits dorsally inside the head capsule.",
+          hi: "पारदर्शी 3D कीट शरीर जो दर्शाता है कि केंद्रीय तंत्रिका तंत्र वक्ष और उदर के निचले तल पर स्थित होता है, जबकि मस्तिष्क सिर के ऊपरी हिस्से में होता है।"
+        },
+
+        // --- DIAGRAM 2: REFLEX ARC & GANGLION SYNAPSE (10 Structures) ---
+        {
+          id: "trichoid_sensillum",
+          label: "trichoid sensillum",
+          titleEn: "Trichoid Sensillum (Cuticular Sensory Hair)",
+          titleHi: "ट्राइकोइड सेंसिलम (संवेदी रोम)",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • Peripheral Receptor",
+          badge2: "Mechano- / Chemoreceptor",
+          color: "#0284c7",
+          label3D: { x: -185, y: -135, z: 16 },
+          anchor3D: { x: -216, y: -96, z: 8 },
+          focus: { x: -185, y: -65, zoom: 1.55 },
+          en: "Hair-like cuticular sensory projection socketed in the insect body wall that detects tactile/mechanical or chemical stimuli from the environment.",
+          hi: "कीट की बाहरी त्वचा में स्थित बाल जैसा संवेदी अंग (sensillum), जो बाहरी स्पर्श या रासायनिक उद्दीपन को ग्रहण करता है।"
+        },
+        {
+          id: "cuticle_epidermis",
+          label: "cuticle & epidermis",
+          titleEn: "Cuticle & Epidermis (Integument)",
+          titleHi: "क्यूटिकल और एपिडर्मिस",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • Body Wall",
+          badge2: "Supports Sense Organ",
+          color: "#64748b",
+          label3D: { x: -120, y: -102, z: 18 },
+          anchor3D: { x: -195, y: -68, z: 12 },
+          focus: { x: -175, y: -55, zoom: 1.55 },
+          en: "The outer non-cellular cuticle and underlying cellular epidermis housing the receptor dendrite and sensory neuron cell body.",
+          hi: "बाहरी क्यूटिकल और उसके नीचे की एपिडर्मल कोशिका परत जो संवेदी अंग और संवेदी न्यूरॉन को सहारा देती है।"
+        },
+        {
+          id: "sensory_cell_body",
+          label: "cell body of sensory neurone",
+          titleEn: "Cell Body of Sensory Neurone (Bipolar)",
+          titleHi: "संवेदी न्यूरॉन का कोशिका काय",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • Peripheral Soma",
+          badge2: "Located Near Epidermis",
+          color: "#0ea5e9",
+          label3D: { x: -235, y: 12, z: 18 },
+          anchor3D: { x: -195, y: -38, z: 10 },
+          focus: { x: -175, y: -35, zoom: 1.6 },
+          en: "Unlike vertebrates, insect sensory neuron cell bodies lie peripherally right beneath the epidermis and send a long sensory axon inward to the CNS ganglion.",
+          hi: "कीटों में संवेदी न्यूरॉन का कोशिका काय (soma) परिधि पर एपिडर्मिस के ठीक नीचे स्थित होता है और वहां से संवेदी एक्सॉन (sensory axon) गैंग्लियन तक जाता है।"
+        },
+        {
+          id: "sensory_axon",
+          label: "sensory axon",
+          titleEn: "Sensory Axon (Afferent Fiber)",
+          titleHi: "संवेदी एक्सॉन (Sensory Axon)",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • PNS → CNS",
+          badge2: "Conducts Impulse to Ganglion",
+          color: "#38bdf8",
+          label3D: { x: -85, y: 74, z: 16 },
+          anchor3D: { x: -75, y: 36, z: 8 },
+          focus: { x: -50, y: 25, zoom: 1.45 },
+          en: "Afferent nerve fiber conducting sensory action potentials from the peripheral sensory neuron into the neuropile of the CNS ganglion.",
+          hi: "संवेदी अंग से विद्युत आवेग (impulse) को केंद्रीय तंत्रिका तंत्र के गैंग्लियन तक ले जाने वाला तंत्रिका तंतु।"
+        },
+        {
+          id: "reflex_ganglion",
+          label: "ganglion",
+          titleEn: "CNS Ganglion (Neuropile & Cell Bodies)",
+          titleHi: "गैंग्लियन (Ganglion — तंत्रिका केंद्र)",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • Integration Center",
+          badge2: "Outer Soma + Inner Synaptic Neuropile",
+          color: "#6366f1",
+          label3D: { x: 42, y: 66, z: 18 },
+          anchor3D: { x: 102, y: 26, z: 12 },
+          focus: { x: 125, y: 10, zoom: 1.45 },
+          en: "A nerve center formed by outer motor/interneuron cell bodies surrounding an inner fibrous neuropile where synaptic integration occurs.",
+          hi: "तंत्रिका कोशिकाओं के कोशिका काय और तंतुओं से बना तंत्रिका केंद्र, जहाँ संवेदी, अंतरा और प्रेरक न्यूरॉन्स के बीच सिनैप्स (synapse) बनते हैं।"
+        },
+        {
+          id: "interneurone",
+          label: "cell body of interneurone & dendrite",
+          titleEn: "Interneurone (Association Neuron)",
+          titleHi: "अंतरा न्यूरॉन (Interneurone)",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • CNS Bridge",
+          badge2: "Links Sensory & Motor Neurons",
+          color: "#a855f7",
+          label3D: { x: 88, y: 126, z: 18 },
+          anchor3D: { x: 175, y: 58, z: 10 },
+          focus: { x: 155, y: 35, zoom: 1.55 },
+          en: "Association neuron confined entirely within the CNS ganglion (cell body, dendrite, and axon) that links incoming sensory axons to motor neuron dendrites.",
+          hi: "गैंग्लियन के भीतर स्थित संयोजक न्यूरॉन, जो संवेदी न्यूरॉन से संकेत लेकर प्रेरक न्यूरॉन (motor neurone) तक पहुंचाता है।"
+        },
+        {
+          id: "synapse_point",
+          label: "synapse",
+          titleEn: "Synapse (Acetylcholine Chemical Junction)",
+          titleHi: "सिनैप्स (Synapse — रासायनिक संधि)",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • Neurotransmitter Gap",
+          badge2: "Acetylcholine & Dopamine",
+          color: "#f43f5e",
+          label3D: { x: 205, y: 128, z: 18 },
+          anchor3D: { x: 194, y: 84, z: 10 },
+          focus: { x: 165, y: 45, zoom: 1.65 },
+          en: "Microscopic synaptic gap between axon terminals and dendrites where neurotransmitters (such as Acetylcholine, broken down by Acetylcholinesterase) transmit the impulse.",
+          hi: "दो न्यूरॉन्स के बीच का सूक्ष्म सिनैप्टिक अंतराल, जहाँ एसिटाइलकोलीन (Acetylcholine) जैसे न्यूरोट्रांसमीटर द्वारा तंत्रिका आवेग आगे बढ़ता है।"
+        },
+        {
+          id: "motor_neurone",
+          label: "cell body of motor neurone & dendrite",
+          titleEn: "Motor Neurone (Unipolar CNS Soma & Dendrite)",
+          titleHi: "प्रेरक न्यूरॉन (Motor Neurone)",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • CNS Effector Driver",
+          badge2: "Receives Interneuron Signal",
+          color: "#f59e0b",
+          label3D: { x: 198, y: -118, z: 18 },
+          anchor3D: { x: 186, y: -56, z: 10 },
+          focus: { x: 155, y: -35, zoom: 1.55 },
+          en: "Typical unipolar insect motor neuron with its cell body in the dorsal rind of the ganglion and branched dendrites inside the neuropile receiving input from the interneuron.",
+          hi: "गैंग्लियन में स्थित प्रेरक न्यूरॉन का कोशिका काय और डेंड्राइट, जो अंतरा न्यूरॉन से आदेश प्राप्त करके मांसपेशी को संकेत भेजता है।"
+        },
+        {
+          id: "motor_axon",
+          label: "motor axon",
+          titleEn: "Motor Axon (Efferent Fiber)",
+          titleHi: "प्रेरक एक्सॉन (Motor Axon)",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • CNS → Muscle",
+          badge2: "Peripheral Nervous System",
+          color: "#fb923c",
+          label3D: { x: -12, y: -18, z: 16 },
+          anchor3D: { x: -10, y: 18, z: 8 },
+          focus: { x: -45, y: -5, zoom: 1.45 },
+          en: "Efferent axon radiating out from the motor neuron in the ganglion to innervate striated muscle fibers and trigger contraction.",
+          hi: "गैंग्लियन से निकलकर मांसपेशी तक आदेश ले जाने वाला प्रेरक एक्सॉन।"
+        },
+        {
+          id: "reflex_muscle",
+          label: "muscle",
+          titleEn: "Muscle (Striated Effector Organ)",
+          titleHi: "मांसपेशी (Muscle — प्रभावी अंग)",
+          region: "reflex",
+          model: "reflex",
+          badge1: "Reflex Arc • Effector Organ",
+          badge2: "Executes Motor Response",
+          color: "#e11d48",
+          label3D: { x: -92, y: -64, z: 16 },
+          anchor3D: { x: -135, y: -32, z: 10 },
+          focus: { x: -135, y: -30, zoom: 1.55 },
+          en: "Striated effector muscle fibers innervated by motor axon terminals; contracts immediately upon receiving motor nerve impulses.",
+          hi: "प्रेरक एक्सॉन से जुड़ी धारीदार मांसपेशी, जो तंत्रिका आवेग मिलते ही संकुचित होकर प्रतिक्रिया करती है।"
+        },
+
+        // --- DIAGRAM 3: TYPES OF NEURONS — a) Monopolar, b) Bipolar, c) Multipolar (5 Structures) ---
+        {
+          id: "neuron_monopolar",
+          label: "a) monopolar (soma, neurite, dendrite, axon)",
+          titleEn: "a) Monopolar (Unipolar) Neuron",
+          titleHi: "a) एकध्रुवीय न्यूरॉन (Monopolar Neuron)",
+          region: "neurons",
+          model: "neurons",
+          badge1: "Structural Type (a)",
+          badge2: "Single Neurite → Axon + Dendrite",
+          color: "#eab308",
+          label3D: { x: -45, y: -138, z: 16 },
+          anchor3D: { x: 145, y: -96, z: 8 },
+          focus: { x: 0, y: -95, zoom: 1.35 },
+          en: "Neuron with a single projection (neurite) arising from the soma, which bifurcates into a branching dendrite and a long axon ending in terminal arborization. Most insect motor and interneurons are monopolar.",
+          hi: "ऐसा न्यूरॉन जिसके कोशिका काय (soma) से केवल एक प्रवर्ध (neurite) निकलता है जो आगे चलकर डेंड्राइट और एक्सॉन में बंट जाता है। कीटों के अधिकांश प्रेरक न्यूरॉन इसी प्रकार के होते हैं।"
+        },
+        {
+          id: "neuron_bipolar",
+          label: "b) bipolar (soma, proximal axon, distal dendrite)",
+          titleEn: "b) Bipolar Neuron",
+          titleHi: "b) द्विध्रुवीय न्यूरॉन (Bipolar Neuron)",
+          region: "neurons",
+          model: "neurons",
+          badge1: "Structural Type (b)",
+          badge2: "1 Distal Dendrite + 1 Proximal Axon",
+          color: "#0ea5e9",
+          label3D: { x: -45, y: -38, z: 16 },
+          anchor3D: { x: 92, y: 0, z: 8 },
+          focus: { x: 0, y: 0, zoom: 1.35 },
+          en: "Spindle-shaped neuron with a central soma bearing two opposite projections: one long distal dendrite (receiving sensory stimuli) and one proximal axon. Typical of insect cuticular sense organs.",
+          hi: "मध्य में स्थित कोशिका काय के एक ओर लंबा डेंड्राइट और दूसरी ओर एक्सॉन वाला न्यूरॉन। कीटों के संवेदी अंगों (sense organs) में यही पाया जाता है।"
+        },
+        {
+          id: "neuron_multipolar",
+          label: "c) multipolar (soma, many distal dendrites, axon)",
+          titleEn: "c) Multipolar Neuron",
+          titleHi: "c) बहुध्रुवीय न्यूरॉन (Multipolar Neuron)",
+          region: "neurons",
+          model: "neurons",
+          badge1: "Structural Type (c)",
+          badge2: "Many Distal Dendrites + 1 Axon",
+          color: "#a855f7",
+          label3D: { x: -45, y: 62, z: 16 },
+          anchor3D: { x: 35, y: 98, z: 8 },
+          focus: { x: 0, y: 95, zoom: 1.35 },
+          en: "Neuron with a stellate soma giving rise to numerous branching distal dendrites and a single proximal axon. Found in stretch receptors and visceral plexuses.",
+          hi: "ऐसा न्यूरॉन जिसके कोशिका काय से कई डेंड्राइट (dendrites) और एक एक्सॉन निकलता है।"
+        },
+        {
+          id: "neuron_soma",
+          label: "soma (cell body)",
+          titleEn: "Soma (Perikaryon / Nerve Cell Body)",
+          titleHi: "सोमा / कोशिका काय (Soma)",
+          region: "neurons",
+          model: "neurons",
+          badge1: "Metabolic Center",
+          badge2: "Contains Nucleus",
+          color: "#f59e0b",
+          label3D: { x: 185, y: -62, z: 16 },
+          anchor3D: { x: 145, y: -96, z: 10 },
+          focus: { x: 110, y: -50, zoom: 1.55 },
+          en: "The nucleated metabolic body of the neuron housing organelles and synthesizing neurotransmitters.",
+          hi: "न्यूरॉन का केंद्रकयुक्त मुख्य कोशिका भाग जो कोशिका के पोषण और न्यूरोट्रांसमीटर निर्माण का कार्य करता है।"
+        },
+        {
+          id: "terminal_arborization",
+          label: "terminal arborization",
+          titleEn: "Terminal Arborization (Axon Endings)",
+          titleHi: "टर्मिनल आर्बोराइजेशन (अंतिम शाखाएं)",
+          region: "neurons",
+          model: "neurons",
+          badge1: "Distal Axon Tips",
+          badge2: "Releases Neurotransmitters",
+          color: "#10b981",
+          label3D: { x: -185, y: 34, z: 16 },
+          anchor3D: { x: -165, y: 0, z: 8 },
+          focus: { x: -140, y: 0, zoom: 1.55 },
+          en: "Fine terminal branches at the tip of an axon that form synaptic contacts with effector muscles or adjacent neurons.",
+          hi: "एक्सॉन के अंतिम सिरे की सूक्ष्म शाखाएं जो मांसपेशी या अगले न्यूरॉन के साथ सिनैप्स बनाती हैं।"
+        }
+      ];
+
+      /**
+       * =====================================================================
+       * 2. PURE JAVASCRIPT 3D ENGINE STATE & CAMERA PROJECTION
+       * =====================================================================
+       */
+      const canvas = document.getElementById("scene3d");
+      const ctx = canvas.getContext("2d");
+
+      const state = {
+        yaw: 0.0,
+        pitch: 0.06,
+        zoom: 0.96,
+        panX: 35,
+        panY: 16,
+        activeModel: "cns",       // 'cns' | 'reflex' | 'neurons' | 'full_sheet'
+        selectedId: "brain",
+        hoveredId: null,
+        labelMode: "all",         // 'all' | 'selected' (Quiz) | 'off'
+        bodyMode: "translucent",  // 'translucent' | 'xray' | 'hidden'
+        impulseFlow: true,
+        autoRotate: false,
+        lang: "both",             // 'both' | 'en' | 'hi'
+        activeTab: "organ",       // 'organ' | 'notes'
+        regionFilter: "all",
+        collapsed: false,
+        animGoal: null
+      };
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function transform3D(x, y, z) {
+        const cosY = Math.cos(state.yaw);
+        const sinY = Math.sin(state.yaw);
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+
+        const cosX = Math.cos(state.pitch);
+        const sinX = Math.sin(state.pitch);
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+
+        const fov = 880;
+        const viewerDist = 780;
+        const depth = Math.max(160, viewerDist + z2);
+        const baseScale = Math.min(window.innerWidth * 0.86, window.innerHeight * 1.15) / 550;
+        const scale = (fov / depth) * baseScale * state.zoom;
+
+        const sx = window.innerWidth * 0.5 + state.panX + x1 * scale;
+        const sy = window.innerHeight * 0.51 + state.panY + y2 * scale;
+
+        return { x: sx, y: sy, z: z2, scale };
+      }
+
+      /**
+       * =====================================================================
+       * 3. 3D GEOMETRY BUILDERS FOR ALL 3 DIAGRAMS ON PAGE 94
+       * =====================================================================
+       */
+      function sampleSpline(pts, stepsPerSeg) {
+        const out = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(pts.length - 1, i + 2)];
+          for (let s = 0; s < stepsPerSeg; s++) {
+            const t = s / stepsPerSeg;
+            const t2 = t * t;
+            const t3 = t2 * t;
+            const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+            const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+            const z = 0.5 * ((2 * p1.z) + (-p0.z + p2.z) * t + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * t2 + (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * t3);
+            const r = p1.r + (p2.r - p1.r) * t;
+            out.push({ x, y, z, r });
+          }
+        }
+        out.push(pts[pts.length - 1]);
+        return out;
+      }
+
+      const GEOMETRY = { cns: [], reflex: [], neurons: [] };
+
+      function addTube(modelKey, points, steps, palette, partId, options = {}) {
+        const sampled = sampleSpline(points, steps);
+        for (let i = 0; i < sampled.length - 1; i++) {
+          GEOMETRY[modelKey].push({
+            type: "segment",
+            p1: sampled[i],
+            p2: sampled[i + 1],
+            palette,
+            partId,
+            layer: options.layer || "cns",
+            numTag: options.numTag || null
+          });
+        }
+      }
+
+      function addBead(modelKey, x, y, z, rx, ry, palette, partId, options = {}) {
+        GEOMETRY[modelKey].push({
+          type: "ellipsoid",
+          x, y, z, rx, ry,
+          palette,
+          partId,
+          layer: options.layer || "cns",
+          numTag: options.numTag || null
+        });
+      }
+
+      const PAL = {
+        chitinBody:   { base: "#86efac", light: "#dcfce7", dark: "#166534" },
+        chitinPlate:  { base: "#4ade80", light: "#bbf7d0", dark: "#14532d" },
+        chitinLeg:    { base: "#a7f3d0", light: "#ecfdf5", dark: "#065f46" },
+        compoundEye:  { base: "#334155", light: "#94a3b8", dark: "#0f172a" },
+        spiracleDot:  { base: "#0284c7", light: "#bae6fd", dark: "#0c4a6e" },
+        esophagus:    { base: "#fdba74", light: "#ffedd5", dark: "#9a3412" },
+        brainGold:    { base: "#facc15", light: "#fef9c3", dark: "#854d0e" },
+        visceralOrg:  { base: "#f97316", light: "#fed7aa", dark: "#7c2d12" },
+        connective:   { base: "#fbbf24", light: "#fef08a", dark: "#78350f" },
+        thoracicBlue: { base: "#0ea5e9", light: "#bae6fd", dark: "#0369a1" },
+        cordMain:     { base: "#38bdf8", light: "#e0f2fe", dark: "#075985" },
+        abdominalRose:{ base: "#f43f5e", light: "#fecdd3", dark: "#881337" },
+        nerveFine:    { base: "#64748b", light: "#cbd5e1", dark: "#1e293b" },
+        interPurple:  { base: "#a855f7", light: "#e9d5ff", dark: "#581c87" },
+        muscleRed:    { base: "#e11d48", light: "#fda4af", dark: "#881337" },
+        ganglionSlate:{ base: "#94a3b8", light: "#f1f5f9", dark: "#334155" }
+      };
+
+      // =====================================================================
+      // DIAGRAM 1: CNS OF GENERALISED INSECT (INSIDE TRANSLUCENT 3D BODY)
+      // =====================================================================
+      addBead("cns", -196, -12, 0, 34, 30, PAL.chitinBody, "insect_body_shell", { layer: "body" });
+      [-1, 1].forEach((side) => {
+        addBead("cns", -204, -22, side * 24, 11, 15, PAL.compoundEye, "insect_body_shell", { layer: "body" });
+        addTube("cns", [
+          { x: -222, y: -24, z: side * 12, r: 3.4 },
+          { x: -248, y: -42, z: side * 18, r: 2.5 },
+          { x: -278, y: -54, z: side * 24, r: 1.8 }
+        ], 3, PAL.chitinPlate, "insect_body_shell", { layer: "body" });
+      });
+      addTube("cns", [{ x: -224, y: 12, z: 0, r: 5.5 }, { x: -228, y: 34, z: 0, r: 4.5 }, { x: -224, y: 48, z: 0, r: 3.2 }], 3, PAL.chitinPlate, "insect_body_shell", { layer: "body" });
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: -206, y: 16, z: side * 9, r: 5.0 }, { x: -204, y: 42, z: side * 11, r: 3.8 }, { x: -198, y: 62, z: side * 12, r: 2.4 }], 3, PAL.chitinLeg, "insect_body_shell", { layer: "body" });
+      });
+      addTube("cns", [{ x: -182, y: 16, z: 0, r: 5.2 }, { x: -176, y: 42, z: 0, r: 4.0 }, { x: -170, y: 62, z: 0, r: 2.6 }], 3, PAL.chitinPlate, "insect_body_shell", { layer: "body" });
+
+      [
+        { x: -132, y: -6, rx: 26, ry: 30 },
+        { x: -82,  y: -8, rx: 28, ry: 33 },
+        { x: -32,  y: -8, rx: 26, ry: 33 }
+      ].forEach((ts) => addBead("cns", ts.x, ts.y, 0, ts.rx, ts.ry, PAL.chitinBody, "insect_body_shell", { layer: "body" }));
+
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: -95, y: -34, z: side * 16, r: 6.0 }, { x: -55, y: -46, z: side * 22, r: 8.5 }, { x: -10, y: -44, z: side * 20, r: 6.5 }], 3, PAL.chitinPlate, "insect_body_shell", { layer: "body" });
+        [
+          { bx: -132, by: 20, kx: -148, ky: 56, fx: -168, fy: 88 },
+          { bx: -82,  by: 22, kx: -88,  ky: 60, fx: -98,  fy: 94 },
+          { bx: -32,  by: 22, kx: -14,  ky: 54, fx: 8,    fy: 94 }
+        ].forEach((lg) => {
+          const lz = side * 20;
+          addTube("cns", [{ x: lg.bx, y: lg.by, z: lz, r: 5.5 }, { x: lg.kx, y: lg.ky, z: lz + side * 6, r: 4.5 }, { x: lg.fx, y: lg.fy, z: lz + side * 4, r: 2.8 }], 3, PAL.chitinLeg, "insect_body_shell", { layer: "body" });
+        });
+      });
+
+      [
+        { x: 14,  y: -7, rx: 22, ry: 32 },
+        { x: 46,  y: -6, rx: 21, ry: 31 },
+        { x: 78,  y: -5, rx: 20, ry: 29 },
+        { x: 108, y: -4, rx: 19, ry: 27 },
+        { x: 138, y: -3, rx: 18, ry: 24 },
+        { x: 166, y: -2, rx: 17, ry: 21 },
+        { x: 192, y: -1, rx: 16, ry: 17 },
+        { x: 216, y: 0,  rx: 14, ry: 13 }
+      ].forEach((as, idx) => {
+        addBead("cns", as.x, as.y, 0, as.rx, as.ry, PAL.chitinBody, "insect_body_shell", { layer: "body" });
+        if (idx < 7) addBead("cns", as.x, as.y + 4, as.ry * 0.72, 2.5, 2.5, PAL.spiracleDot, "insect_body_shell", { layer: "body" });
+      });
+
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: 224, y: -4, z: side * 6, r: 3.5 }, { x: 246, y: -10, z: side * 10, r: 2.5 }, { x: 266, y: -14, z: side * 13, r: 1.5 }], 3, PAL.chitinPlate, "insect_body_shell", { layer: "body" });
+      });
+      addTube("cns", [{ x: 224, y: 5, z: 0, r: 4.5 }, { x: 248, y: 8, z: 0, r: 3.2 }, { x: 264, y: 10, z: 0, r: 1.8 }], 3, PAL.chitinPlate, "insect_body_shell", { layer: "body" });
+
+      // Esophagus passing through Circumesophageal Connectives collar
+      addTube("cns", [
+        { x: -222, y: -4,  z: 0, r: 5.5 },
+        { x: -194, y: -11, z: 0, r: 5.8 },
+        { x: -176, y: -12, z: 0, r: 5.8 },
+        { x: -158, y: -12, z: 0, r: 6.2 },
+        { x: -115, y: -12, z: 0, r: 7.5 },
+        { x: -45,  y: -12, z: 0, r: 9.0 }
+      ], 5, PAL.esophagus, "esophagus_tube", { layer: "gut" });
+
+      // Brain (3 lobes) + Frontal & Hypocerebral Ganglia + Circumesophageal Connectives + Subesophageal Ganglion
+      addBead("cns", -194, -36, 0, 10.5, 8.5, PAL.brainGold, "brain");
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: -194, y: -36, z: side * 6, r: 3.2 }, { x: -202, y: -25, z: side * 19, r: 2.8 }], 2, PAL.brainGold, "brain");
+        addTube("cns", [{ x: -198, y: -28, z: side * 5, r: 2.8 }, { x: -222, y: -24, z: side * 12, r: 2.0 }, { x: -255, y: -44, z: side * 19, r: 1.4 }], 3, PAL.brainGold, "brain");
+      });
+      addBead("cns", -191, -24, 0, 7.5, 6.0, PAL.brainGold, "brain");
+
+      addBead("cns", -214, -16, 0, 4.8, 4.2, PAL.visceralOrg, "frontal_ganglion");
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: -214, y: -16, z: side * 2, r: 1.8 }, { x: -202, y: -21, z: side * 5, r: 1.8 }, { x: -192, y: -24, z: side * 4, r: 1.8 }], 2, PAL.visceralOrg, "frontal_ganglion");
+      });
+      addTube("cns", [{ x: -214, y: -16, z: 0, r: 1.7 }, { x: -192, y: -18, z: 0, r: 1.7 }, { x: -168, y: -22, z: 0, r: 1.7 }], 3, PAL.visceralOrg, "hypocerebral_ganglion");
+      addBead("cns", -168, -22, 0, 4.8, 4.0, PAL.visceralOrg, "hypocerebral_ganglion");
+
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: -190, y: -22, z: side * 5, r: 2.6 }, { x: -178, y: -12, z: side * 10, r: 2.6 }, { x: -164, y: 2, z: side * 6, r: 2.6 }], 3, PAL.connective, "circumesophageal_connectives");
+      });
+      addBead("cns", -162, 4, 0, 9.5, 6.2, PAL.brainGold, "subesophageal_ganglion");
+
+      // Thoracic Ganglia (1, 2, 3) + Longitudinal Connectives
+      const thoracicData = [
+        { x: -124, y: 12, num: "1" },
+        { x: -76,  y: 14, num: "2" },
+        { x: -28,  y: 14, num: "3" }
+      ];
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: -154, y: 5, z: side * 3.5, r: 2.3 }, { x: -124, y: 12, z: side * 4.5, r: 2.3 }], 2, PAL.cordMain, "longitudinal_connectives");
+      });
+      thoracicData.forEach((tg, idx) => {
+        addBead("cns", tg.x, tg.y, -4.5, 9.5, 6.2, PAL.thoracicBlue, "thoracic_ganglion", { numTag: tg.num });
+        addBead("cns", tg.x, tg.y,  4.5, 9.5, 6.2, PAL.thoracicBlue, "thoracic_ganglion");
+        [-1, 1].forEach((side) => {
+          addTube("cns", [{ x: tg.x, y: tg.y + 2, z: side * 6, r: 1.9 }, { x: tg.x - 4, y: tg.y + 28, z: side * 18, r: 1.3 }], 2, PAL.nerveFine, "thoracic_ganglion");
+        });
+        if (idx < thoracicData.length - 1) {
+          const nextTg = thoracicData[idx + 1];
+          [-1, 1].forEach((side) => {
+            addTube("cns", [{ x: tg.x, y: tg.y, z: side * 4.5, r: 2.3 }, { x: nextTg.x, y: nextTg.y, z: side * 4.5, r: 2.3 }], 2, PAL.cordMain, "longitudinal_connectives");
+          });
+        }
+      });
+
+      // Abdominal Ganglia (1..6) + Caudal Ganglion
+      const abdominalData = [
+        { x: 18,  y: 13, num: "1" },
+        { x: 48,  y: 13, num: "2" },
+        { x: 76,  y: 12, num: "3" },
+        { x: 104, y: 12, num: "4" },
+        { x: 132, y: 11, num: "5" },
+        { x: 160, y: 10, num: "6" }
+      ];
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: -28, y: 14, z: side * 4.5, r: 2.2 }, { x: 18, y: 13, z: side * 4.0, r: 2.2 }], 2, PAL.cordMain, "longitudinal_connectives");
+      });
+      abdominalData.forEach((ag, idx) => {
+        addBead("cns", ag.x, ag.y, -3.5, 6.2, 4.5, PAL.abdominalRose, "abdominal_ganglion", { numTag: ag.num });
+        addBead("cns", ag.x, ag.y,  3.5, 6.2, 4.5, PAL.abdominalRose, "abdominal_ganglion");
+        [-1, 1].forEach((side) => {
+          addTube("cns", [{ x: ag.x, y: ag.y, z: side * 4.5, r: 1.5 }, { x: ag.x + 4, y: ag.y - 6, z: side * 16, r: 1.1 }], 2, PAL.nerveFine, "abdominal_ganglion");
+        });
+        if (idx < abdominalData.length - 1) {
+          const nextAg = abdominalData[idx + 1];
+          [-1, 1].forEach((side) => {
+            addTube("cns", [{ x: ag.x, y: ag.y, z: side * 3.5, r: 2.0 }, { x: nextAg.x, y: nextAg.y, z: side * 3.5, r: 2.0 }], 2, PAL.cordMain, "longitudinal_connectives");
+          });
+        }
+      });
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: 160, y: 10, z: side * 3.5, r: 2.0 }, { x: 190, y: 9, z: side * 3.5, r: 2.0 }], 2, PAL.cordMain, "longitudinal_connectives");
+      });
+      addBead("cns", 190, 9, -3.5, 8.2, 5.4, PAL.abdominalRose, "caudal_ganglion");
+      addBead("cns", 190, 9,  3.5, 8.2, 5.4, PAL.abdominalRose, "caudal_ganglion");
+      [-1, 1].forEach((side) => {
+        addTube("cns", [{ x: 195, y: 8, z: side * 4, r: 1.8 }, { x: 226, y: -2, z: side * 8, r: 1.4 }, { x: 252, y: -11, z: side * 11, r: 1.0 }], 2, PAL.abdominalRose, "caudal_ganglion");
+      });
+
+      // =====================================================================
+      // DIAGRAM 2: REFLEX ARC & GANGLION SYNAPSE (Middle Page 94 Diagram)
+      // =====================================================================
+      // 1. Cuticle & Epidermis block at (-195, -68) + Trichoid Sensillum hair (-216, -96)
+      addTube("reflex", [{ x: -222, y: -56, z: 0, r: 8 }, { x: -195, y: -68, z: 0, r: 9 }, { x: -168, y: -80, z: 0, r: 8 }], 3, PAL.compoundEye, "cuticle_epidermis");
+      addTube("reflex", [{ x: -216, y: -44, z: 0, r: 7 }, { x: -190, y: -56, z: 0, r: 7.5 }, { x: -164, y: -68, z: 0, r: 7 }], 3, PAL.connective, "cuticle_epidermis");
+      // Trichoid sensillum bristle
+      addTube("reflex", [{ x: -198, y: -66, z: 0, r: 3.4 }, { x: -212, y: -90, z: 0, r: 2.2 }, { x: -226, y: -112, z: 0, r: 1.2 }], 3, PAL.thoracicBlue, "trichoid_sensillum");
+      // Cell body of sensory neurone beneath epidermis
+      addBead("reflex", -195, -38, 0, 10.5, 9.5, PAL.thoracicBlue, "sensory_cell_body");
+
+      // 2. Striated Muscle block (-135, -32)
+      addTube("reflex", [{ x: -158, y: -22, z: 0, r: 8.5 }, { x: -135, y: -32, z: 0, r: 9.5 }, { x: -112, y: -42, z: 0, r: 8.5 }], 3, PAL.muscleRed, "reflex_muscle");
+
+      // 3. Sensory Axon (-190, -32 -> +175, +42) & Motor Axon (+168, -45 -> -128, -28)
+      addTube("reflex", [
+        { x: -190, y: -30, z: 0, r: 2.6 },
+        { x: -145, y: 12,  z: 0, r: 2.6 },
+        { x: -55,  y: 34,  z: 0, r: 2.6 },
+        { x: 55,   y: 32,  z: 0, r: 2.6 },
+        { x: 135,  y: 26,  z: 0, r: 2.6 },
+        { x: 175,  y: 44,  z: 0, r: 2.2 }
+      ], 5, PAL.cordMain, "sensory_axon");
+
+      addTube("reflex", [
+        { x: 168,  y: -45, z: 0, r: 2.4 },
+        { x: 125,  y: 12,  z: 0, r: 2.6 },
+        { x: 45,   y: 18,  z: 0, r: 2.6 },
+        { x: -55,  y: 18,  z: 0, r: 2.6 },
+        { x: -115, y: -12, z: 0, r: 2.4 },
+        { x: -132, y: -28, z: 0, r: 2.0 }
+      ], 5, PAL.visceralOrg, "motor_axon");
+
+      // 4. Right-Side Cutaway Ganglion C-Shell (x: 102..225, y: -92..+105)
+      addTube("reflex", [
+        { x: 122, y: 6,   z: 0, r: 5.5 },
+        { x: 106, y: -45, z: 0, r: 6.5 },
+        { x: 145, y: -88, z: 0, r: 7.0 },
+        { x: 205, y: -82, z: 0, r: 6.5 },
+        { x: 224, y: 5,   z: 0, r: 6.0 },
+        { x: 205, y: 92,  z: 0, r: 6.5 },
+        { x: 145, y: 98,  z: 0, r: 7.0 },
+        { x: 106, y: 52,  z: 0, r: 6.5 },
+        { x: 122, y: 26,  z: 0, r: 5.5 }
+      ], 4, PAL.ganglionSlate, "reflex_ganglion");
+
+      // 5. Motor Neurone Soma + Dendrites inside top of Ganglion
+      addBead("reflex", 186, -56, 0, 12, 11, PAL.brainGold, "motor_neurone");
+      [-12, 0, 12].forEach((dx) => {
+        addTube("reflex", [{ x: 186, y: -46, z: 0, r: 2.2 }, { x: 186 + dx, y: -22, z: dx * 0.4, r: 1.5 }], 2, PAL.visceralOrg, "motor_neurone");
+      });
+
+      // 6. Interneurone Soma + Dendrites + Axon inside bottom of Ganglion
+      addBead("reflex", 175, 58, 0, 10, 9.5, PAL.interPurple, "interneurone");
+      [-10, 0, 10].forEach((dx) => {
+        addTube("reflex", [{ x: 175, y: 66, z: 0, r: 2.0 }, { x: 175 + dx, y: 84, z: dx * 0.4, r: 1.4 }], 2, PAL.interPurple, "interneurone");
+      });
+      // Interneuron axon climbing to synapse with motor neuron dendrite
+      addTube("reflex", [{ x: 182, y: 52, z: 0, r: 2.2 }, { x: 204, y: 12, z: 0, r: 2.2 }, { x: 194, y: -18, z: 0, r: 1.8 }], 3, PAL.interPurple, "interneurone");
+
+      // 7. Two Synapses (Sensory->Interneuron at y=+84, Interneuron->Motor at y=-18)
+      addBead("reflex", 176, 85, 4, 4.8, 4.8, PAL.muscleRed, "synapse_point");
+      addBead("reflex", 192, -19, 4, 4.8, 4.8, PAL.muscleRed, "synapse_point");
+
+      // =====================================================================
+      // DIAGRAM 3: STRUCTURAL TYPES OF NEURONS (a) Monopolar, (b) Bipolar, (c) Multipolar
+      // =====================================================================
+      function addArborization(x, y, z, dirX, palette, partId) {
+        [-18, -6, 6, 18].forEach((dy) => {
+          addTube("neurons", [
+            { x, y, z, r: 1.8 },
+            { x: x + dirX * 16, y: y + dy * 0.65, z: dy * 0.3, r: 1.3 },
+            { x: x + dirX * 28, y: y + dy, z: dy * 0.5, r: 0.9 }
+          ], 2, palette, partId);
+        });
+      }
+
+      // (a) Monopolar Neuron (top row: y = -96)
+      addBead("neurons", 145, -96, 0, 15, 13, PAL.brainGold, "neuron_soma");
+      addBead("neurons", 145, -96, 8, 5.5, 5.0, PAL.visceralOrg, "neuron_soma");
+      // Single neurite stem splitting into axon (left) and dendrite (up-right)
+      addTube("neurons", [{ x: 132, y: -96, z: 0, r: 3.6 }, { x: 65, y: -96, z: 0, r: 3.2 }], 3, PAL.brainGold, "neuron_monopolar");
+      addTube("neurons", [{ x: 65, y: -96, z: 0, r: 2.8 }, { x: -45, y: -96, z: 0, r: 2.6 }, { x: -165, y: -96, z: 0, r: 2.4 }], 4, PAL.brainGold, "neuron_monopolar");
+      addArborization(-165, -96, 0, -1, PAL.brainGold, "terminal_arborization");
+      // Ascending dendrite branch
+      addTube("neurons", [{ x: 65, y: -96, z: 0, r: 2.4 }, { x: 92, y: -122, z: 6, r: 2.0 }, { x: 118, y: -142, z: 8, r: 1.6 }], 3, PAL.brainGold, "neuron_monopolar");
+      addArborization(118, -142, 8, 0.8, PAL.brainGold, "neuron_monopolar");
+
+      // (b) Bipolar Neuron (middle row: y = 0)
+      addBead("neurons", 92, 0, 0, 16, 13, PAL.thoracicBlue, "neuron_bipolar");
+      addBead("neurons", 92, 0, 8, 5.5, 5.0, PAL.brainGold, "neuron_bipolar");
+      // Proximal axon (left)
+      addTube("neurons", [{ x: 76, y: 0, z: 0, r: 3.0 }, { x: -45, y: 0, z: 0, r: 2.6 }, { x: -165, y: 0, z: 0, r: 2.4 }], 4, PAL.thoracicBlue, "neuron_bipolar");
+      addArborization(-165, 0, 0, -1, PAL.thoracicBlue, "terminal_arborization");
+      // Distal dendrite (right)
+      addTube("neurons", [{ x: 108, y: 0, z: 0, r: 2.8 }, { x: 158, y: 0, z: 0, r: 2.2 }, { x: 196, y: 0, z: 0, r: 1.6 }], 3, PAL.thoracicBlue, "neuron_bipolar");
+
+      // (c) Multipolar Neuron (bottom row: y = +98)
+      addBead("neurons", 35, 98, 0, 16, 14, PAL.interPurple, "neuron_multipolar");
+      addBead("neurons", 35, 98, 8, 5.5, 5.0, PAL.brainGold, "neuron_multipolar");
+      // Proximal axon (left)
+      addTube("neurons", [{ x: 20, y: 95, z: 0, r: 3.0 }, { x: -65, y: 92, z: 0, r: 2.6 }, { x: -165, y: 96, z: 0, r: 2.4 }], 4, PAL.interPurple, "neuron_multipolar");
+      addArborization(-165, 96, 0, -1, PAL.interPurple, "terminal_arborization");
+      // Multiple distal dendrites radiating right & downward
+      [
+        [{ x: 48, y: 96, z: 0, r: 2.6 }, { x: 115, y: 98, z: 6, r: 2.0 }, { x: 175, y: 104, z: 8, r: 1.4 }],
+        [{ x: 42, y: 108, z: 0, r: 2.4 }, { x: 88, y: 126, z: -6, r: 1.8 }, { x: 132, y: 138, z: -8, r: 1.3 }],
+        [{ x: 32, y: 110, z: 0, r: 2.4 }, { x: 42, y: 136, z: 6, r: 1.8 }, { x: 54, y: 154, z: 8, r: 1.3 }],
+        [{ x: 22, y: 106, z: 0, r: 2.4 }, { x: -24, y: 128, z: -6, r: 1.8 }, { x: -75, y: 142, z: -8, r: 1.3 }]
+      ].forEach((dPath) => {
+        addTube("neurons", dPath, 3, PAL.interPurple, "neuron_multipolar");
+        const tip = dPath[dPath.length - 1];
+        addArborization(tip.x, tip.y, tip.z, tip.x > 35 ? 0.7 : -0.7, PAL.interPurple, "neuron_multipolar");
+      });
+
+      /**
+       * =====================================================================
+       * 4. SHADED 3D RENDERING & LIVE NERVE IMPULSE CONDUCTION ANIMATION
+       * =====================================================================
+       */
+      let hitTargets = [];
+      let numberBadges = [];
+
+      function getSceneItems() {
+        if (state.activeModel === "full_sheet") {
+          // Compose all 3 diagrams onto one 3D sheet (Neurons top, Reflex middle, CNS bottom)
+          const shiftList = (list, dy, sc) =>
+            list.map((it) => {
+              if (it.type === "segment") {
+                return {
+                  ...it,
+                  p1: { x: it.p1.x * sc, y: it.p1.y * sc + dy, z: it.p1.z * sc, r: it.p1.r * sc },
+                  p2: { x: it.p2.x * sc, y: it.p2.y * sc + dy, z: it.p2.z * sc, r: it.p2.r * sc }
+                };
+              }
+              return {
+                ...it,
+                x: it.x * sc,
+                y: it.y * sc + dy,
+                z: it.z * sc,
+                rx: it.rx * sc,
+                ry: it.ry * sc
+              };
+            });
+          return shiftList(GEOMETRY.neurons, -142, 0.56)
+            .concat(shiftList(GEOMETRY.reflex, -12, 0.56))
+            .concat(shiftList(GEOMETRY.cns, 132, 0.62));
+        }
+        return GEOMETRY[state.activeModel] || GEOMETRY.cns;
+      }
+
+      function getLayerAlpha(layer, isSelected) {
+        if (layer === "cns") return 1.0;
+        if (layer === "gut") {
+          if (state.bodyMode === "hidden") return 0.12;
+          return isSelected ? 0.85 : 0.36;
+        }
+        if (state.bodyMode === "hidden") return 0.0;
+        if (state.bodyMode === "xray") return isSelected ? 0.35 : 0.11;
+        return isSelected ? 0.55 : 0.28;
+      }
+
+      function drawShadedSegment(s) {
+        const isSelected = state.selectedId === s.partId;
+        const alpha = getLayerAlpha(s.layer, isSelected);
+        if (alpha <= 0.01) return;
+
+        const a = transform3D(s.p1.x, s.p1.y, s.p1.z);
+        const b = transform3D(s.p2.x, s.p2.y, s.p2.z);
+        const r1 = Math.max(1.1, s.p1.r * a.scale);
+        const r2 = Math.max(1.1, s.p2.r * b.scale);
+        const isHovered = state.hoveredId === s.partId;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = "round";
+
+        ctx.strokeStyle = isSelected ? "#1d4ed8" : s.palette.dark;
+        ctx.lineWidth = (r1 + r2) + (isSelected ? 4.2 : 1.4);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = isSelected ? "#60a5fa" : isHovered ? s.palette.light : s.palette.base;
+        ctx.lineWidth = Math.max(1.3, (r1 + r2) * 0.86);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        if (r1 + r2 > 3.6) {
+          const off = Math.min(3.4, (r1 + r2) * 0.16);
+          ctx.strokeStyle = isSelected ? "#dbeafe" : s.palette.light;
+          ctx.lineWidth = Math.max(0.9, (r1 + r2) * 0.30);
+          ctx.beginPath();
+          ctx.moveTo(a.x - off, a.y - off);
+          ctx.lineTo(b.x - off, b.y - off);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        if (s.layer === "cns" || s.layer === "gut") {
+          hitTargets.push({
+            type: "segment",
+            x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+            radius: Math.max(9, (r1 + r2) * 0.65),
+            z: (a.z + b.z) * 0.5,
+            partId: s.partId
+          });
+        }
+      }
+
+      function drawShadedEllipsoid(e) {
+        const isSelected = state.selectedId === e.partId;
+        const alpha = getLayerAlpha(e.layer, isSelected);
+        if (alpha <= 0.01) return;
+
+        const c = transform3D(e.x, e.y, e.z);
+        const rx = Math.max(2, e.rx * c.scale);
+        const ry = Math.max(2, e.ry * c.scale);
+        const isHovered = state.hoveredId === e.partId;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(c.x, c.y);
+
+        const grad = ctx.createRadialGradient(
+          -rx * 0.32, -ry * 0.32, rx * 0.08,
+          0, 0, Math.max(rx, ry) * 1.05
+        );
+
+        if (isSelected) {
+          grad.addColorStop(0, "#eff6ff");
+          grad.addColorStop(0.45, "#60a5fa");
+          grad.addColorStop(1, "#1e40af");
+        } else if (isHovered) {
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.5, e.palette.light);
+          grad.addColorStop(1, e.palette.base);
+        } else {
+          grad.addColorStop(0, e.palette.light);
+          grad.addColorStop(0.55, e.palette.base);
+          grad.addColorStop(1, e.palette.dark);
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = isSelected ? 2.2 : 1.0;
+        ctx.strokeStyle = isSelected ? "#1d4ed8" : e.palette.dark;
+        ctx.stroke();
+
+        ctx.restore();
+
+        if (e.numTag) {
+          numberBadges.push({
+            x: c.x,
+            y: c.y - ry - 9,
+            text: e.numTag,
+            color: e.partId === "thoracic_ganglion" ? "#0369a1" : "#be123c"
+          });
+        }
+
+        if (e.layer === "cns" || e.layer === "gut") {
+          hitTargets.push({
+            type: "circle",
+            x: c.x, y: c.y,
+            radius: Math.max(10, Math.max(rx, ry)),
+            z: c.z,
+            partId: e.partId
+          });
+        }
+      }
+
+      // Live Nerve Impulse & Synaptic Signal Animation
+      function getAnimatedImpulseParticles(time) {
+        if (!state.impulseFlow) return [];
+        const particles = [];
+
+        if (state.activeModel === "cns") {
+          const pSens = (time * 0.45) % 1;
+          particles.push({
+            type: "ellipsoid",
+            x: -255 + pSens * 60, y: -44 + pSens * 12, z: 18 - pSens * 12,
+            rx: 3.4, ry: 3.4,
+            palette: { base: "#facc15", light: "#ffffff", dark: "#b45309" },
+            partId: "brain", layer: "cns"
+          });
+
+          for (let i = 0; i < 4; i++) {
+            const p = ((time * 0.28) + i * 0.25) % 1;
+            let px, py;
+            if (p < 0.14) {
+              const u = p / 0.14;
+              px = -190 + u * 28;
+              py = -24 + u * 28;
+            } else {
+              const u = (p - 0.14) / 0.86;
+              px = -162 + u * 352;
+              py = 4 + Math.min(1, u * 4) * 9 - Math.max(0, (u - 0.5) * 8);
+            }
+            particles.push({
+              type: "ellipsoid",
+              x: px, y: py, z: i % 2 === 0 ? 4.5 : -4.5,
+              rx: 3.8, ry: 3.8,
+              palette: { base: "#fef08a", light: "#ffffff", dark: "#ca8a04" },
+              partId: "longitudinal_connectives", layer: "cns"
+            });
+          }
+        } else if (state.activeModel === "reflex") {
+          // Sensory -> Synapse -> Interneuron -> Synapse -> Motor -> Muscle
+          const p = (time * 0.34) % 1;
+          let px, py, pal;
+          if (p < 0.38) {
+            const u = p / 0.38;
+            px = -195 + u * 370;
+            py = -38 + u * 82;
+            pal = { base: "#38bdf8", light: "#ffffff", dark: "#0284c7" };
+          } else if (p < 0.62) {
+            const u = (p - 0.38) / 0.24;
+            px = 176 + Math.sin(u * Math.PI) * 26;
+            py = 82 - u * 102;
+            pal = { base: "#f43f5e", light: "#ffffff", dark: "#be123c" };
+          } else {
+            const u = (p - 0.62) / 0.38;
+            px = 186 - u * 320;
+            py = -52 + Math.sin(u * Math.PI) * 65 + u * 22;
+            pal = { base: "#f59e0b", light: "#ffffff", dark: "#b45309" };
+          }
+          particles.push({
+            type: "ellipsoid", x: px, y: py, z: 6, rx: 4.5, ry: 4.5,
+            palette: pal, partId: "synapse_point", layer: "cns"
+          });
+        } else if (state.activeModel === "neurons") {
+          [-96, 0, 96].forEach((yRow, idx) => {
+            const p = ((time * 0.4) + idx * 0.25) % 1;
+            particles.push({
+              type: "ellipsoid",
+              x: 135 - p * 300, y: yRow, z: 5,
+              rx: 3.8, ry: 3.8,
+              palette: { base: "#facc15", light: "#ffffff", dark: "#b45309" },
+              partId: "terminal_arborization", layer: "cns"
+            });
+          });
+        }
+
+        return particles;
+      }
+
+      // Draw Region Brackets & Section Headings
+      function drawRegionBrackets() {
+        if (state.labelMode === "off") return;
+        ctx.save();
+        if (state.activeModel === "cns") {
+          const brackets = [
+            { x1: -135, x2: -18, y: -56, color: "#0284c7", id: "thoracic_ganglion" },
+            { x1: 10,   x2: 170, y: -56, color: "#e11d48", id: "abdominal_ganglion" }
+          ];
+          brackets.forEach((b) => {
+            if (state.labelMode === "selected" && state.selectedId !== b.id) return;
+            const p1 = transform3D(b.x1, b.y, 0);
+            const p2 = transform3D(b.x2, b.y, 0);
+            ctx.strokeStyle = b.color;
+            ctx.globalAlpha = 0.65;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y + 6);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p2.x, p2.y + 6);
+            ctx.stroke();
+          });
+        } else if (state.activeModel === "full_sheet") {
+          ctx.font = "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#334155";
+          [
+            { text: "1. TYPES OF NEURONS (a: Monopolar, b: Bipolar, c: Multipolar)", x: 0, y: -215 },
+            { text: "2. REFLEX ARC & GANGLION SYNAPSE", x: 0, y: -74 },
+            { text: "3. CNS OF GENERALISED INSECT", x: 0, y: 68 }
+          ].forEach((h) => {
+            const p = transform3D(h.x, h.y, 0);
+            ctx.fillText(h.text, p.x, p.y);
+          });
+        }
+        ctx.restore();
+      }
+
+      function drawGanglionNumbers() {
+        if (state.labelMode === "off" || state.activeModel !== "cns") return;
+        ctx.save();
+        ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        numberBadges.forEach((nb) => {
+          ctx.fillStyle = nb.color;
+          ctx.fillText(nb.text, nb.x, nb.y);
+        });
+        ctx.restore();
+      }
+
+      // Draw 3D Floating Anatomical Labels & Leader Lines
+      let labelHitBoxes = [];
+      function draw3DLabels() {
+        labelHitBoxes = [];
+        if (state.labelMode === "off" || state.activeModel === "full_sheet") return;
+
+        const visibleOrgans = ORGANS.filter((o) => {
+          if (o.model !== state.activeModel) return false;
+          if (state.labelMode === "selected") {
+            return o.id === state.selectedId || o.id === state.hoveredId;
+          }
+          return true;
+        });
+
+        const projected = visibleOrgans.map((org) => {
+          const anchor = transform3D(org.anchor3D.x, org.anchor3D.y, org.anchor3D.z);
+          const pos = transform3D(org.label3D.x, org.label3D.y, org.label3D.z);
+          return { org, anchor, pos };
+        }).sort((a, b) => b.pos.z - a.pos.z);
+
+        ctx.save();
+        ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textBaseline = "middle";
+
+        projected.forEach(({ org, anchor, pos }) => {
+          const isSelected = state.selectedId === org.id;
+          const isHovered = state.hoveredId === org.id;
+
+          ctx.strokeStyle = isSelected ? "#d97706" : "rgba(71, 85, 105, 0.58)";
+          ctx.lineWidth = isSelected ? 1.8 : 1.0;
+          ctx.beginPath();
+          ctx.moveTo(anchor.x, anchor.y);
+          ctx.lineTo(pos.x, pos.y);
+          ctx.stroke();
+
+          ctx.fillStyle = isSelected ? "#d97706" : org.color;
+          ctx.beginPath();
+          ctx.arc(anchor.x, anchor.y, isSelected ? 3.8 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          const text = state.lang === "hi" ? org.titleHi.split(" (")[0] : org.label;
+          const textW = ctx.measureText(text).width;
+          const pillW = textW + 22;
+          const pillH = 20;
+          const px = pos.x - pillW * 0.5;
+          const py = pos.y - pillH * 0.5;
+
+          ctx.fillStyle = isSelected
+            ? "#0f172a"
+            : isHovered
+            ? "#ffffff"
+            : "rgba(255, 255, 255, 0.94)";
+          ctx.strokeStyle = isSelected
+            ? "#0f172a"
+            : isHovered
+            ? "#d97706"
+            : "rgba(148, 163, 184, 0.75)";
+          ctx.lineWidth = isSelected || isHovered ? 1.6 : 0.95;
+
+          roundRect(ctx, px, py, pillW, pillH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = org.color;
+          ctx.beginPath();
+          ctx.arc(px + 8.5, pos.y, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = isSelected ? "#ffffff" : "#1e293b";
+          ctx.fillText(text, px + 15, pos.y + 0.5);
+
+          labelHitBoxes.push({
+            x: px, y: py, w: pillW, h: pillH,
+            partId: org.id
+          });
+        });
+
+        ctx.restore();
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      /**
+       * =====================================================================
+       * 5. MAIN ANIMATION RENDER LOOP
+       * =====================================================================
+       */
+      function render(now) {
+        const time = now * 0.001;
+
+        if (state.animGoal) {
+          const g = state.animGoal;
+          const t = Math.min(1, (now - g.startTime) / g.duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          state.yaw = g.sy + (g.ey - g.sy) * ease;
+          state.pitch = g.sp + (g.ep - g.sp) * ease;
+          state.zoom = g.sz + (g.ez - g.sz) * ease;
+          state.panX = g.spx + (g.epx - g.spx) * ease;
+          state.panY = g.spy + (g.epy - g.spy) * ease;
+          document.getElementById("zoom-slider").value = Math.round(state.zoom * 100);
+          if (t >= 1) state.animGoal = null;
+        } else if (state.autoRotate) {
+          state.yaw += 0.011;
+        }
+
+        const deg = (((Math.round((state.yaw * 180) / Math.PI) % 360) + 360) % 360);
+        document.getElementById("angle-readout").textContent = `${deg}°`;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        drawRegionBrackets();
+
+        const allItems = getSceneItems().concat(getAnimatedImpulseParticles(time));
+
+        const sorted = allItems.map((item) => {
+          let zDepth = 0;
+          if (item.type === "segment") {
+            const za = transform3D(item.p1.x, item.p1.y, item.p1.z).z;
+            const zb = transform3D(item.p2.x, item.p2.y, item.p2.z).z;
+            zDepth = (za + zb) * 0.5;
+          } else {
+            zDepth = transform3D(item.x, item.y, item.z).z;
+          }
+          if (item.layer === "cns") zDepth -= 35;
+          else if (item.layer === "gut") zDepth -= 18;
+          return { item, zDepth };
+        }).sort((a, b) => b.zDepth - a.zDepth);
+
+        hitTargets = [];
+        numberBadges = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const it = sorted[i].item;
+          if (it.type === "segment") drawShadedSegment(it);
+          else drawShadedEllipsoid(it);
+        }
+
+        drawGanglionNumbers();
+        draw3DLabels();
+        ctx.restore();
+
+        requestAnimationFrame(render);
+      }
+
+      /**
+       * =====================================================================
+       * 6. MOUSE & TOUCH INTERACTION + KEYBOARD SHORTCUTS (1, 2, 3, 4)
+       * =====================================================================
+       */
+      let isDragging = false;
+      let dragButton = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let downX = 0;
+      let downY = 0;
+      let pinchDist = 0;
+
+      function getHitPart(clientX, clientY) {
+        for (let i = labelHitBoxes.length - 1; i >= 0; i--) {
+          const b = labelHitBoxes[i];
+          if (clientX >= b.x && clientX <= b.x + b.w && clientY >= b.y && clientY <= b.y + b.h) {
+            return b.partId;
+          }
+        }
+        let bestPart = null;
+        let bestZ = Infinity;
+        for (let i = 0; i < hitTargets.length; i++) {
+          const h = hitTargets[i];
+          let dist = Infinity;
+          if (h.type === "circle") {
+            dist = Math.hypot(clientX - h.x, clientY - h.y);
+          } else {
+            dist = pointToSegmentDist(clientX, clientY, h.x1, h.y1, h.x2, h.y2);
+          }
+          if (dist <= h.radius && h.z < bestZ) {
+            bestZ = h.z;
+            bestPart = h.partId;
+          }
+        }
+        return bestPart;
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function setZoom(newZoom) {
+        state.zoom = Math.max(0.45, Math.min(2.6, newZoom));
+        document.getElementById("zoom-slider").value = Math.round(state.zoom * 100);
+      }
+
+      canvas.addEventListener("mousedown", (e) => {
+        state.animGoal = null;
+        isDragging = true;
+        dragButton = e.button;
+        lastX = downX = e.clientX;
+        lastY = downY = e.clientY;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          if (dragButton === 2 || e.shiftKey) {
+            state.panX += dx;
+            state.panY += dy;
+          } else {
+            state.yaw += dx * 0.0085;
+            state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0075));
+          }
+        } else {
+          const hit = getHitPart(e.clientX, e.clientY);
+          state.hoveredId = hit;
+          canvas.style.cursor = hit ? "pointer" : "grab";
+        }
+      });
+
+      window.addEventListener("mouseup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+          const hit = getHitPart(e.clientX, e.clientY);
+          if (hit) selectOrgan(hit, false);
+        }
+      });
+
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.animGoal = null;
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        setZoom(state.zoom * factor);
+      }, { passive: false });
+
+      canvas.addEventListener("touchstart", (e) => {
+        state.animGoal = null;
+        if (e.touches.length === 1) {
+          isDragging = true;
+          lastX = downX = e.touches[0].clientX;
+          lastY = downY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchDist = Math.hypot(dx, dy);
+          lastX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          lastY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && isDragging) {
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          state.yaw += dx * 0.0095;
+          state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0085));
+        } else if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (pinchDist > 0) {
+            setZoom(state.zoom * (dist / pinchDist));
+          }
+          pinchDist = dist;
+
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+          state.panX += midX - lastX;
+          state.panY += midY - lastY;
+          lastX = midX;
+          lastY = midY;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", (e) => {
+        if (e.changedTouches.length === 1 && isDragging) {
+          const tx = e.changedTouches[0].clientX;
+          const ty = e.changedTouches[0].clientY;
+          if (Math.hypot(tx - downX, ty - downY) < 8) {
+            const hit = getHitPart(tx, ty);
+            if (hit) selectOrgan(hit, false);
+          }
+        }
+        isDragging = false;
+        pinchDist = 0;
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "1") activateSubModel("cns");
+        else if (e.key === "2") activateSubModel("reflex");
+        else if (e.key === "3") activateSubModel("neurons");
+        else if (e.key === "4") activateSubModel("full_sheet");
+      });
+
+      /**
+       * =====================================================================
+       * 7. STUDY CARD, DIAGRAM SWITCHING & UI WIRING
+       * =====================================================================
+       */
+      const chipsGrid = document.getElementById("chips-grid");
+
+      function renderChips() {
+        chipsGrid.innerHTML = "";
+        ORGANS.filter((o) =>
+          state.regionFilter === "all" ? true : o.region === state.regionFilter
+        ).forEach((org) => {
+          const chip = document.createElement("button");
+          chip.className = "chip" + (org.id === state.selectedId ? " active" : "");
+          chip.dataset.id = org.id;
+          const chipText = state.lang === "hi" ? org.titleHi.split(" (")[0] : org.label;
+          chip.innerHTML = `<span class="chip-dot" style="background:${org.color}"></span><span>${chipText}</span>`;
+          chip.addEventListener("click", () => selectOrgan(org.id, true));
+          chipsGrid.appendChild(chip);
+        });
+      }
+
+      function animateCamera(yaw, pitch, zoom, panX, panY) {
+        state.animGoal = {
+          startTime: performance.now(),
+          duration: 500,
+          sy: state.yaw, ey: yaw,
+          sp: state.pitch, ep: pitch,
+          sz: state.zoom, ez: zoom,
+          spx: state.panX, epx: panX,
+          spy: state.panY, epy: panY
+        };
+      }
+
+      function switchActiveModel(modelKey) {
+        state.activeModel = modelKey;
+        document.querySelectorAll(".model-switch-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.model === modelKey);
+        });
+        document.querySelectorAll(".view-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.view === modelKey);
+        });
+      }
+
+      function activateSubModel(m) {
+        switchActiveModel(m);
+        if (m === "cns") {
+          selectOrgan("brain", false);
+          animateCamera(0.0, 0.06, 0.96, 35, 16);
+        } else if (m === "reflex") {
+          selectOrgan("synapse_point", false);
+          animateCamera(0.0, 0.05, 0.98, 35, 16);
+        } else if (m === "neurons") {
+          selectOrgan("neuron_monopolar", false);
+          animateCamera(0.0, 0.05, 0.98, 35, 16);
+        } else if (m === "full_sheet") {
+          animateCamera(0.0, 0.04, 0.94, 35, 14);
+        }
+      }
+
+      function renderStudyCard() {
+        const idx = ORGANS.findIndex((o) => o.id === state.selectedId);
+        const org = idx >= 0 ? ORGANS[idx] : ORGANS[0];
+        document.getElementById("info-dot").style.background = org.color;
+        document.getElementById("step-counter").textContent = `${(idx >= 0 ? idx + 1 : 1)} / ${ORGANS.length} • ${org.region.toUpperCase()}`;
+
+        const titleEl = document.getElementById("info-title");
+        const badgesEl = document.getElementById("meta-badges");
+        const descEl = document.getElementById("info-desc");
+
+        const regClass =
+          org.region === "cns"
+            ? "meta-head"
+            : org.region === "reflex"
+            ? "meta-thorax"
+            : "meta-abdomen";
+
+        badgesEl.innerHTML = `
+          <span class="meta-pill ${regClass}">${org.badge1}</span>
+          <span class="meta-pill meta-neutral">${org.badge2}</span>
+        `;
+
+        if (state.lang === "en") {
+          titleEl.textContent = org.titleEn;
+          descEl.innerHTML = `<div class="lang-box en"><span class="lang-tag">Anatomy & Function</span>${org.en}</div>`;
+        } else if (state.lang === "hi") {
+          titleEl.textContent = org.titleHi;
+          descEl.innerHTML = `<div class="lang-box hi"><span class="lang-tag">संरचना और कार्य</span>${org.hi}</div>`;
+        } else {
+          titleEl.textContent = `${org.titleEn} • ${org.titleHi}`;
+          descEl.innerHTML = `
+            <div class="lang-box en"><span class="lang-tag">English</span>${org.en}</div>
+            <div class="lang-box hi"><span class="lang-tag">हिन्दी व्याख्या</span>${org.hi}</div>
+          `;
+        }
+
+        renderChips();
+      }
+
+      function selectOrgan(id, shouldZoom) {
+        state.selectedId = id;
+        const org = ORGANS.find((o) => o.id === id);
+        if (!org) return;
+
+        if (org.model && state.activeModel !== org.model && state.activeModel !== "full_sheet") {
+          switchActiveModel(org.model);
+        }
+
+        if (state.activeTab !== "organ") {
+          switchTab("organ");
+        }
+
+        renderStudyCard();
+
+        if (state.collapsed) {
+          state.collapsed = false;
+          document.getElementById("info-body").style.display = "block";
+          document.getElementById("btn-collapse").textContent = "▾";
+        }
+
+        if (shouldZoom && org.focus && state.activeModel !== "full_sheet") {
+          animateCamera(state.yaw, state.pitch, org.focus.zoom, -org.focus.x * 0.72 + 35, -org.focus.y * 0.72 + 16);
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll(".card-tab").forEach((t) => {
+          t.classList.toggle("active", t.dataset.tab === tabName);
+        });
+        document.getElementById("tab-organ").style.display = tabName === "organ" ? "block" : "none";
+        document.getElementById("tab-notes").style.display = tabName === "notes" ? "block" : "none";
+        document.getElementById("stepper-bar").style.display = tabName === "organ" ? "flex" : "none";
+      }
+
+      document.querySelectorAll(".card-tab").forEach((tab) => {
+        tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+      });
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.regionFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          if (state.labelMode === "off") {
+            state.labelMode = "all";
+            btnLabels.textContent = "🏷️ Text: All";
+            btnLabels.className = "btn active-blue";
+          }
+          renderChips();
+        });
+      });
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.lang = btn.dataset.lang;
+          document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderStudyCard();
+        });
+      });
+
+      document.querySelectorAll(".model-switch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => activateSubModel(btn.dataset.model));
+      });
+
+      // 3-Way Label Display Switcher
+      const btnLabels = document.getElementById("btn-labels");
+      btnLabels.addEventListener("click", () => {
+        if (state.labelMode === "all") {
+          state.labelMode = "selected";
+          btnLabels.textContent = "🎯 Text: Quiz";
+          btnLabels.className = "btn active-purple";
+        } else if (state.labelMode === "selected") {
+          state.labelMode = "off";
+          btnLabels.textContent = "🏷️ Text: OFF";
+          btnLabels.className = "btn";
+        } else {
+          state.labelMode = "all";
+          btnLabels.textContent = "🏷️ Text: All";
+          btnLabels.className = "btn active-blue";
+        }
+      });
+
+      // 3-Way Insect Body Shell Switcher
+      const btnBody = document.getElementById("btn-body");
+      btnBody.addEventListener("click", () => {
+        if (state.bodyMode === "translucent") {
+          state.bodyMode = "xray";
+          btnBody.textContent = "👁️ Body: X-Ray";
+          btnBody.className = "btn active-purple";
+        } else if (state.bodyMode === "xray") {
+          state.bodyMode = "hidden";
+          btnBody.textContent = "🧠 CNS Only";
+          btnBody.className = "btn";
+        } else {
+          state.bodyMode = "translucent";
+          btnBody.textContent = "🐛 Body: Translucent";
+          btnBody.className = "btn active-emerald";
+        }
+      });
+
+      // Prev / Next Stepper
+      document.getElementById("btn-prev-organ").addEventListener("click", () => {
+        const idx = ORGANS.findIndex((o) => o.id === state.selectedId);
+        const prevIdx = (idx - 1 + ORGANS.length) % ORGANS.length;
+        selectOrgan(ORGANS[prevIdx].id, true);
+      });
+
+      document.getElementById("btn-next-organ").addEventListener("click", () => {
+        const idx = ORGANS.findIndex((o) => o.id === state.selectedId);
+        const nextIdx = (idx + 1) % ORGANS.length;
+        selectOrgan(ORGANS[nextIdx].id, true);
+      });
+
+      // Impulse Flow toggle
+      const btnFlow = document.getElementById("btn-flow");
+      btnFlow.addEventListener("click", () => {
+        state.impulseFlow = !state.impulseFlow;
+        btnFlow.classList.toggle("active-amber", state.impulseFlow);
+      });
+
+      // Auto-Rotate toggle
+      const btnRotate = document.getElementById("btn-rotate");
+      btnRotate.addEventListener("click", () => {
+        state.autoRotate = !state.autoRotate;
+        btnRotate.classList.toggle("active", state.autoRotate);
+      });
+
+      // Zoom Slider & Buttons
+      const zoomSlider = document.getElementById("zoom-slider");
+      zoomSlider.addEventListener("input", () => {
+        state.animGoal = null;
+        state.zoom = Number(zoomSlider.value) / 100;
+      });
+
+      document.getElementById("btn-zoom-in").addEventListener("click", () => setZoom(state.zoom * 1.18));
+      document.getElementById("btn-zoom-out").addEventListener("click", () => setZoom(state.zoom * 0.85));
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        animateCamera(0, 0.06, 0.96, 35, 16);
+      });
+
+      document.getElementById("btn-focus").addEventListener("click", () => {
+        selectOrgan(state.selectedId, true);
+      });
+
+      document.getElementById("btn-collapse").addEventListener("click", () => {
+        state.collapsed = !state.collapsed;
+        document.getElementById("info-body").style.display = state.collapsed ? "none" : "block";
+        document.getElementById("btn-collapse").textContent = state.collapsed ? "▴" : "▾";
+      });
+
+      // Bottom Camera View Presets
+      const PRESETS = {
+        cns:         { model: "cns",        yaw: 0.0,  pitch: 0.06, zoom: 0.96, panX: 35, panY: 16 },
+        dorsal:      { model: "cns",        yaw: 0.0,  pitch: 1.25, zoom: 1.05, panX: 35, panY: 16 },
+        reflex:      { model: "reflex",     yaw: 0.0,  pitch: 0.05, zoom: 0.98, panX: 35, panY: 16 },
+        neurons:     { model: "neurons",    yaw: 0.0,  pitch: 0.05, zoom: 0.98, panX: 35, panY: 16 },
+        full_sheet:  { model: "full_sheet", yaw: 0.0,  pitch: 0.04, zoom: 0.94, panX: 35, panY: 14 },
+        perspective: { model: "cns",        yaw: 0.48, pitch: 0.28, zoom: 1.02, panX: 35, panY: 16 }
+      };
+
+      document.querySelectorAll(".view-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.view];
+          if (!p) return;
+          switchActiveModel(p.model);
+          document.querySelectorAll(".view-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          animateCamera(p.yaw, p.pitch, p.zoom, p.panX, p.panY);
+        });
+      });
+
+      renderStudyCard();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

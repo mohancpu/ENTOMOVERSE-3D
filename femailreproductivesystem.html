@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Female Insect Reproductive System — 3D Interactive Anatomy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 44%, #ffffff 0%, #eef2f6 65%, #dde5ef 100%);
+      color: #0f172a;
+      user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas#scene3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas#scene3d:active {
+      cursor: grabbing;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.07);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffe4e6, #fecdd3);
+      color: #be123c;
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(225, 29, 72, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .btn.active-blue {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .btn.active-purple {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #6d28d9;
+    }
+
+    .btn.active-emerald {
+      background: #059669;
+      color: #ffffff;
+      border-color: #047857;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 2px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Right/Top-Right Zoom & Angle Mini-Controls */
+    .zoom-controls {
+      position: fixed;
+      top: 72px;
+      right: 12px;
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .angle-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
+      padding: 2px 0;
+    }
+
+    /* Study Info Card */
+    .info-card {
+      position: fixed;
+      top: 72px;
+      left: 12px;
+      width: 330px;
+      max-width: calc(100vw - 24px);
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    .info-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .info-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #f59e0b;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .info-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .info-body {
+      padding: 12px 14px;
+      max-height: calc(100vh - 165px);
+      overflow-y: auto;
+    }
+
+    .desc-block {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+
+    .lang-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.48;
+    }
+
+    .lang-box.en {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+
+    .lang-box.hi {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #1e293b;
+    }
+
+    .lang-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .lang-box.en .lang-tag { color: #2563eb; }
+    .lang-box.hi .lang-tag { color: #b45309; }
+
+    .chips-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin: 10px 0 6px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover {
+      background: #e2e8f0;
+    }
+
+    .chip.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Bottom View Presets Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      max-width: calc(100vw - 24px);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      border-radius: 15px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+      overflow-x: auto;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .view-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .view-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Mobile Responsive Adjustments */
+    @media (max-width: 720px) {
+      .brand-text p {
+        display: none;
+      }
+      .info-card {
+        top: auto;
+        bottom: 58px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+      }
+      .info-body {
+        max-height: 155px;
+      }
+      .zoom-controls {
+        top: 66px;
+        right: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Pure HTML5 3D Canvas (Zero External Libraries) -->
+    <canvas id="scene3d"></canvas>
+
+    <!-- Top Header Controls -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">♀</div>
+        <div class="brand-text">
+          <h1>Female Insect Reproductive System (3D)</h1>
+          <p>Drag 360° to Rotate • Scroll/Pinch to Zoom • Click any Organ or Label to Inspect</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="lang-group" title="Language / भाषा">
+          <button class="lang-btn active" data-lang="both">EN + हिं</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+
+        <button id="btn-labels" class="btn active-blue" title="Show/Hide 3D Anatomical Labels">
+          🏷️ Labels
+        </button>
+
+        <button id="btn-xray" class="btn" title="Cross-Section / X-Ray Transparency">
+          👁️ X-Ray
+        </button>
+
+        <button id="btn-flow" class="btn" title="Animate Egg Pathway (Ovulation to Vulva)">
+          🥚 Egg Flow
+        </button>
+
+        <button id="btn-rotate" class="btn" title="Auto-Rotate 360°">
+          🔄 360° Spin
+        </button>
+      </div>
+    </header>
+
+    <!-- Right Zoom & Angle Controls -->
+    <div class="zoom-controls">
+      <button id="btn-zoom-in" class="zoom-btn" title="Zoom In">+</button>
+      <div id="angle-readout" class="angle-badge">0°</div>
+      <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out">−</button>
+      <button id="btn-reset" class="zoom-btn" style="font-size:13px;" title="Reset View">⌂</button>
+    </div>
+
+    <!-- Interactive Organ Explanation Card -->
+    <aside class="info-card" id="info-card">
+      <div class="info-header">
+        <div class="info-title-wrap">
+          <span class="info-dot" id="info-dot"></span>
+          <div class="info-title" id="info-title">Paired Ovaries • युग्मित अंडाशय</div>
+        </div>
+        <div class="info-actions">
+          <button id="btn-focus" class="mini-btn" title="Zoom to Selected Organ">Zoom</button>
+          <button id="btn-collapse" class="mini-btn" title="Minimize/Expand">▾</button>
+        </div>
+      </div>
+
+      <div class="info-body" id="info-body">
+        <div id="info-desc"></div>
+        <div class="chips-title">All 16 Organs (Click to Highlight in 3D)</div>
+        <div class="chips-grid" id="chips-grid"></div>
+      </div>
+    </aside>
+
+    <!-- Bottom Camera View Presets -->
+    <nav class="bottom-bar">
+      <button class="view-btn active" data-view="front">Front (0°)</button>
+      <button class="view-btn" data-view="perspective">3D Angle (40°)</button>
+      <button class="view-btn" data-view="side">Side View (90°)</button>
+      <button class="view-btn" data-view="top">Top View</button>
+      <button class="view-btn" data-view="ovary">Ovary Detail</button>
+      <button class="view-btn" data-view="lower">Lower Tract</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * =====================================================================
+       * 1. COMPLETE ANATOMICAL DATA (All 16 Labels Accurately Preserved)
+       * =====================================================================
+       */
+      const ORGANS = [
+        {
+          id: "terminal_filaments",
+          label: "terminal filaments",
+          titleEn: "Terminal Filaments",
+          titleHi: "टर्मिनल फिलामेंट्स",
+          color: "#64748b",
+          label3D: { x: -125, y: -255, z: 0 },
+          anchor3D: { x: -82, y: -252, z: 0 },
+          focus: { x: 0, y: -220, zoom: 1.45 },
+          en: "Fine, thread-like apical extensions at the tip of each ovariole. They unite to form a suspensory ligament that attaches the paired ovaries to the dorsal body wall of the insect's abdomen.",
+          hi: "प्रत्येक ओवेरियोल (ovariole) के सबसे ऊपरी सिरे पर धागे जैसी पतली संरचना होती है। ये आपस में मिलकर अंडाशय को कीट के उदर (abdomen) की ऊपरी दीवार से बांधे रखती हैं।"
+        },
+        {
+          id: "paired_ovaries",
+          label: "paired ovaries",
+          titleEn: "Paired Ovaries",
+          titleHi: "युग्मित अंडाशय (Paired Ovaries)",
+          color: "#d97706",
+          label3D: { x: 0, y: -215, z: 12 },
+          anchor3D: { x: -72, y: -210, z: 0 },
+          focus: { x: 0, y: -120, zoom: 1.1 },
+          en: "Two symmetrical egg-producing organs located in the abdomen on either side of the gut. Each ovary is made up of a cluster of tubular egg-tubes called ovarioles.",
+          hi: "कीट के उदर में बाईं और दाईं ओर स्थित दो सममित अंडाशय। प्रत्येक अंडाशय कई पतली अंड-नलिकाओं (ovarioles) के गुच्छे से बना होता है।"
+        },
+        {
+          id: "germarium",
+          label: "germarium",
+          titleEn: "Germarium",
+          titleHi: "जर्मेरियम",
+          color: "#0284c7",
+          label3D: { x: -140, y: -195, z: 0 },
+          anchor3D: { x: -84, y: -192, z: 0 },
+          focus: { x: -82, y: -185, zoom: 1.65 },
+          en: "The narrow upper zone of each ovariole right below the terminal filament. It houses primordial germ cells (oogonia) that divide to produce primary oocytes and nurse/follicle cells.",
+          hi: "टर्मिनल फिलामेंट के ठीक नीचे ओवेरियोल का संकरा ऊपरी भाग। यहाँ जनन कोशिकाएं (germ cells) विभाजित होकर नए अंडाणु (oocytes) बनाना शुरू करती हैं।"
+        },
+        {
+          id: "vitellarium",
+          label: "vitellarium",
+          titleEn: "Vitellarium",
+          titleHi: "विटेलैरियम",
+          color: "#eab308",
+          label3D: { x: -175, y: -95, z: 10 },
+          anchor3D: { x: -115, y: -95, z: 10 },
+          focus: { x: -82, y: -100, zoom: 1.45 },
+          en: "The main, expanded, beaded region forming most of the ovariole length below the germarium. Developing oocytes grow larger as they move downward and accumulate yolk (vitellogenesis).",
+          hi: "जर्मेरियम के नीचे ओवेरियोल का मुख्य चौड़ा और खंडित भाग। इसमें विकसित होते अंडे नीचे की ओर बढ़ते हुए पीतक (yolk) जमा करके आकार में बड़े होते जाते हैं।"
+        },
+        {
+          id: "ovariole",
+          label: "ovariole",
+          titleEn: "Ovariole",
+          titleHi: "ओवेरियोल (अंड नलिका)",
+          color: "#f59e0b",
+          label3D: { x: 175, y: -115, z: 18 },
+          anchor3D: { x: 112, y: -115, z: 18 },
+          focus: { x: 82, y: -110, zoom: 1.45 },
+          en: "Individual functional egg-producing tube within an ovary. Each ovariole looks like a string of beads because oocytes steadily enlarge from the germarium down to the base.",
+          hi: "अंडाशय के भीतर अंडे बनाने वाली प्रत्येक अलग-अलग नलिका। ऊपर से नीचे की ओर अंडों के आकार बढ़ने के कारण यह मोतियों की माला जैसी दिखती है।"
+        },
+        {
+          id: "mature_oocyte",
+          label: "mature oocyte",
+          titleEn: "Mature Oocyte",
+          titleHi: "परिपक्व अंडाणु (Mature Oocyte)",
+          color: "#ea580c",
+          label3D: { x: 175, y: -32, z: 20 },
+          anchor3D: { x: 108, y: -32, z: 20 },
+          focus: { x: 82, y: -35, zoom: 1.65 },
+          en: "The largest, fully grown oval egg cell at the basal end of each ovariole, packed with nutrient yolk and enclosed in a protective eggshell (chorion) ready for ovulation.",
+          hi: "प्रत्येक ओवेरियोल के सबसे निचले सिरे पर मौजूद सबसे बड़ा, पूर्ण विकसित अंडाणु। यह पीतक (yolk) से भरा होता है और अंडोत्सर्ग के लिए तैयार रहता है।"
+        },
+        {
+          id: "pedicel",
+          label: "pedicel",
+          titleEn: "Pedicel",
+          titleHi: "पेडिसल",
+          color: "#e11d48",
+          label3D: { x: -148, y: 12, z: 12 },
+          anchor3D: { x: -92, y: 12, z: 12 },
+          focus: { x: -82, y: 15, zoom: 1.75 },
+          en: "Short, narrow tubular stalk at the base of each ovariole connecting it to the calyx, through which mature eggs pass into the lateral oviduct.",
+          hi: "प्रत्येक ओवेरियोल के आधार पर स्थित छोटा संकरा डंठल, जो ओवेरियोल को कैलिक्स (calyx) से जोड़ता है ताकि परिपक्व अंडे नीचे जा सकें।"
+        },
+        {
+          id: "calyx",
+          label: "calyx",
+          titleEn: "Calyx",
+          titleHi: "कैलिक्स",
+          color: "#f43f5e",
+          label3D: { x: 145, y: 28, z: 10 },
+          anchor3D: { x: 82, y: 28, z: 10 },
+          focus: { x: 75, y: 30, zoom: 1.75 },
+          en: "The cup-shaped expanded upper end of each lateral oviduct where all the pedicels of an ovary converge and release mature eggs.",
+          hi: "प्रत्येक लेटरल ओवीडक्ट का प्याले (cup) जैसा चौड़ा ऊपरी सिरा, जहाँ अंडाशय के सभी पेडिसल आकर मिलते हैं और परिपक्व अंडों को छोड़ते हैं।"
+        },
+        {
+          id: "lateral_oviduct",
+          label: "lateral oviduct",
+          titleEn: "Lateral Oviduct",
+          titleHi: "पार्श्व अंडवाहिनी (Lateral Oviduct)",
+          color: "#fb7185",
+          label3D: { x: 112, y: 62, z: 8 },
+          anchor3D: { x: 46, y: 58, z: 4 },
+          focus: { x: 0, y: 60, zoom: 1.55 },
+          en: "Paired muscular tubes extending downward and inward from the left and right calyces, uniting at the midline to form the common oviduct.",
+          hi: "बाएं और दाएं कैलिक्स से नीचे और केंद्र की ओर आने वाली दो नलिकाएं, जो बीच में मिलकर कॉमन ओवीडक्ट बनाती हैं।"
+        },
+        {
+          id: "common_oviduct",
+          label: "common oviduct",
+          titleEn: "Common Oviduct",
+          titleHi: "सामान्य अंडवाहिनी (Common Oviduct)",
+          color: "#e11d48",
+          label3D: { x: 105, y: 104, z: 8 },
+          anchor3D: { x: 10, y: 104, z: 8 },
+          focus: { x: 0, y: 105, zoom: 1.65 },
+          en: "The single median tube formed by the union of the two lateral oviducts. Muscular peristalsis pushes eggs downward through the gonopore into the genital chamber.",
+          hi: "दोनों लेटरल ओवीडक्ट के जुड़ने से बनी बीच की एकल मुख्य नलिका। यह अंडों को नीचे गोनोपोर के माध्यम से जनन कक्ष में धकेलती है।"
+        },
+        {
+          id: "spermathecal_gland",
+          label: "spermathecal gland",
+          titleEn: "Spermathecal Gland",
+          titleHi: "स्पर्मैथिकल ग्रंथि",
+          color: "#059669",
+          label3D: { x: -162, y: 66, z: 16 },
+          anchor3D: { x: -102, y: 68, z: 16 },
+          focus: { x: -75, y: 95, zoom: 1.75 },
+          en: "Slender tubular gland opening into the spermatheca or its duct. It secretes nourishing fluids that keep stored spermatozoa alive and viable.",
+          hi: "स्पर्मैथिका से जुड़ी एक पतली नलिकाकार ग्रंथि। यह पोषक तरल स्रावित करती है जिससे स्पर्मैथिका में जमा शुक्राणु लंबे समय तक जीवित रहते हैं।"
+        },
+        {
+          id: "spermatheca",
+          label: "spermatheca",
+          titleEn: "Spermatheca",
+          titleHi: "स्पर्मैथिका (शुक्रग्रहिका)",
+          color: "#10b981",
+          label3D: { x: -158, y: 118, z: 18 },
+          anchor3D: { x: -76, y: 98, z: 18 },
+          focus: { x: -65, y: 110, zoom: 1.75 },
+          en: "Specialized pouch or capsule connected to the genital chamber via the spermathecal duct. It receives and stores sperm during mating and releases it to fertilize eggs as they pass.",
+          hi: "जनन कक्ष से जुड़ी एक विशेष थैलीनुमा संरचना। इसमें नर से प्राप्त शुक्राणु (sperm) सुरक्षित रहते हैं और अंडों के निषेचन (fertilization) के समय छोड़े जाते हैं।"
+        },
+        {
+          id: "accessory_gland",
+          label: "accessory gland",
+          titleEn: "Accessory Gland",
+          titleHi: "सहायक ग्रंथि (Accessory Gland)",
+          color: "#8b5cf6",
+          label3D: { x: 162, y: 112, z: -6 },
+          anchor3D: { x: 102, y: 112, z: -6 },
+          focus: { x: 65, y: 125, zoom: 1.55 },
+          en: "Paired tubular glands opening into the genital chamber. They produce glue-like secretions to attach eggs to leaves/surfaces, protective egg-case (ootheca) materials, or lubricants.",
+          hi: "जनन कक्ष में खुलने वाली दो नलिकाकार ग्रंथियां। ये अंडों को सतह पर चिपकाने वाला गोंद, सुरक्षात्मक आवरण या चिकनाई वाला तरल बनाती हैं।"
+        },
+        {
+          id: "gonopore",
+          label: "gonopore",
+          titleEn: "Gonopore",
+          titleHi: "गोनोपोर (जनन छिद्र)",
+          color: "#dc2626",
+          label3D: { x: -102, y: 158, z: 22 },
+          anchor3D: { x: 0, y: 136, z: 12 },
+          focus: { x: 0, y: 145, zoom: 1.85 },
+          en: "The true posterior opening of the common oviduct into the anterior end of the genital chamber, through which mature eggs enter the chamber for fertilization.",
+          hi: "कॉमन ओवीडक्ट का वह आंतरिक छिद्र जो जनन कक्ष (genital chamber) में खुलता है। इसी द्वार से अंडे निकलकर निषेचित होते हैं।"
+        },
+        {
+          id: "genital_chamber",
+          label: "genital chamber",
+          titleEn: "Genital Chamber",
+          titleHi: "जनन कक्ष (Genital Chamber)",
+          color: "#be185d",
+          label3D: { x: 124, y: 168, z: 18 },
+          anchor3D: { x: 24, y: 168, z: 18 },
+          focus: { x: 0, y: 165, zoom: 1.75 },
+          en: "Also called the vagina or bursa copulatrix; the muscular pouch-like chamber receiving the common oviduct, spermathecal duct, and accessory glands. Fertilization takes place here.",
+          hi: "इसे योनि (vagina) या बर्सा कोपुलाट्रिक्स भी कहते हैं। यह निचला थैलीनुमा कक्ष है जहाँ कॉमन ओवीडक्ट, स्पर्मैथिका और सहायक ग्रंथियां खुलती हैं। यहीं निषेचन होता है।"
+        },
+        {
+          id: "vulva",
+          label: "vulva",
+          titleEn: "Vulva",
+          titleHi: "वल्वा (बाह्य जनन द्वार)",
+          color: "#9f1239",
+          label3D: { x: 86, y: 205, z: 16 },
+          anchor3D: { x: 0, y: 196, z: 16 },
+          focus: { x: 0, y: 185, zoom: 1.85 },
+          en: "The external posterior opening of the genital chamber through which fertilized eggs are deposited outside (oviposition).",
+          hi: "जनन कक्ष का सबसे निचला बाहरी द्वार, जिसके माध्यम से कीट निषेचित अंडों को बाहर (oviposition) देती है।"
+        }
+      ];
+
+      /**
+       * =====================================================================
+       * 2. PURE JAVASCRIPT 3D ENGINE STATE & CAMERA MATH
+       * =====================================================================
+       */
+      const canvas = document.getElementById("scene3d");
+      const ctx = canvas.getContext("2d");
+
+      const state = {
+        yaw: 0.0,           // Horizontal rotation angle (radians)
+        pitch: 0.08,        // Vertical tilt angle (radians)
+        zoom: 1.0,          // Camera zoom factor
+        panX: 0,            // Screen pan X
+        panY: 18,           // Screen pan Y (slight downward offset for top bar)
+        selectedId: "paired_ovaries",
+        hoveredId: null,
+        showLabels: true,
+        xrayMode: false,
+        eggFlow: false,
+        autoRotate: false,
+        lang: "both",       // 'both' | 'en' | 'hi'
+        collapsed: false,
+        animGoal: null      // Smooth camera transition object
+      };
+
+      // Responsive Canvas Sizing
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // Rotate a 3D point (x, y, z) by yaw (Y-axis) and pitch (X-axis)
+      function transform3D(x, y, z) {
+        // Yaw around Y axis
+        const cosY = Math.cos(state.yaw);
+        const sinY = Math.sin(state.yaw);
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+
+        // Pitch around X axis
+        const cosX = Math.cos(state.pitch);
+        const sinX = Math.sin(state.pitch);
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+
+        // Perspective projection
+        const fov = 760;
+        const viewerDist = 680;
+        const depth = Math.max(140, viewerDist + z2);
+        const baseScale = Math.min(window.innerWidth, window.innerHeight) / 620;
+        const scale = (fov / depth) * baseScale * state.zoom;
+
+        const sx = window.innerWidth * 0.5 + state.panX + x1 * scale;
+        const sy = window.innerHeight * 0.52 + state.panY + y2 * scale;
+
+        return { x: sx, y: sy, z: z2, scale };
+      }
+
+      /**
+       * =====================================================================
+       * 3. 3D ANATOMICAL GEOMETRY GENERATOR (Tubes, Ellipsoids, Rings)
+       * =====================================================================
+       */
+      function sampleSpline(pts, stepsPerSeg) {
+        const out = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(pts.length - 1, i + 2)];
+          for (let s = 0; s < stepsPerSeg; s++) {
+            const t = s / stepsPerSeg;
+            const t2 = t * t;
+            const t3 = t2 * t;
+            const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+            const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+            const z = 0.5 * ((2 * p1.z) + (-p0.z + p2.z) * t + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * t2 + (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * t3);
+            const r = p1.r + (p2.r - p1.r) * t;
+            out.push({ x, y, z, r });
+          }
+        }
+        out.push(pts[pts.length - 1]);
+        return out;
+      }
+
+      // Build static anatomical primitives list once
+      const STATIC_PRIMITIVES = [];
+
+      function addTube(points, steps, palette, partId, options = {}) {
+        const sampled = sampleSpline(points, steps);
+        for (let i = 0; i < sampled.length - 1; i++) {
+          STATIC_PRIMITIVES.push({
+            type: "segment",
+            p1: sampled[i],
+            p2: sampled[i + 1],
+            palette,
+            partId,
+            xrayAlpha: options.xrayAlpha !== undefined ? options.xrayAlpha : 0.32,
+            isInternal: !!options.isInternal
+          });
+        }
+      }
+
+      function addEggBead(x, y, z, rx, ry, palette, partId, options = {}) {
+        STATIC_PRIMITIVES.push({
+          type: "ellipsoid",
+          x, y, z, rx, ry,
+          palette,
+          partId,
+          xrayAlpha: options.xrayAlpha !== undefined ? options.xrayAlpha : 0.38,
+          isInternal: !!options.isInternal
+        });
+      }
+
+      // Color Palettes (Base, Light, Dark Shadow)
+      const PAL = {
+        filament:       { base: "#94a3b8", light: "#e2e8f0", dark: "#475569" },
+        germarium:      { base: "#38bdf8", light: "#bae6fd", dark: "#0369a1" },
+        vitellarium:    { base: "#fcd34d", light: "#fef9c3", dark: "#b45309" },
+        ovariole:       { base: "#fbbf24", light: "#fef3c7", dark: "#92400e" },
+        yolk:           { base: "#ea580c", light: "#fdba74", dark: "#7c2d12" },
+        matureOocyte:   { base: "#f59e0b", light: "#fef08a", dark: "#92400e" },
+        pedicel:        { base: "#fda4af", light: "#ffe4e6", dark: "#be123c" },
+        calyx:          { base: "#fb7185", light: "#fecdd3", dark: "#9f1239" },
+        oviduct:        { base: "#f472b6", light: "#fbcfe8", dark: "#9d174d" },
+        spermatheca:    { base: "#34d399", light: "#a7f3d0", dark: "#065f46" },
+        spermGland:     { base: "#10b981", light: "#6ee7b7", dark: "#047857" },
+        accessoryGland: { base: "#c084fc", light: "#f3e8ff", dark: "#6b21a8" },
+        genitalChamber: { base: "#e11d48", light: "#fda4af", dark: "#881337" },
+        gonopore:       { base: "#991b1b", light: "#fca5a5", dark: "#450a0a" },
+        vulva:          { base: "#881337", light: "#f43f5e", dark: "#4c0519" }
+      };
+
+      // Construct Left (-1) and Right (+1) Ovaries with 5 3D ovarioles each
+      [-1, 1].forEach((side) => {
+        const cx = side * 82;
+        const ovarioleLayout = [
+          { dx: -20, dz: 14 },
+          { dx:   0, dz: 22 },
+          { dx:  20, dz: 14 },
+          { dx: -14, dz: -16 },
+          { dx:  14, dz: -16 }
+        ];
+
+        ovarioleLayout.forEach((ov, idx) => {
+          // 1. Terminal filament (y: -215 -> -270)
+          addTube([
+            { x: cx + ov.dx * 0.25, y: -212, z: ov.dz * 0.25, r: 1.6 },
+            { x: cx + ov.dx * 0.10, y: -242, z: ov.dz * 0.10, r: 1.3 },
+            { x: cx + (idx % 2 === 0 ? -1.5 : 1.5), y: -272, z: 0, r: 1.0 }
+          ], 4, PAL.filament, "terminal_filaments", { xrayAlpha: 0.85 });
+
+          // 2. Germarium (y: -182 -> -212)
+          addTube([
+            { x: cx + ov.dx * 0.45, y: -182, z: ov.dz * 0.45, r: 3.4 },
+            { x: cx + ov.dx * 0.25, y: -212, z: ov.dz * 0.25, r: 2.2 }
+          ], 4, PAL.germarium, "germarium", { xrayAlpha: 0.75 });
+
+          // 3. Vitellarium (beaded chain of enlarging oocytes y: -168 -> -68)
+          const beads = [
+            { y: -170, rx: 5.5,  ry: 8.0,  spread: 0.56 },
+            { y: -152, rx: 7.5,  ry: 10.5, spread: 0.74 },
+            { y: -129, rx: 10.0, ry: 13.5, spread: 0.92 },
+            { y: -100, rx: 12.2, ry: 16.5, spread: 1.06 },
+            { y: -68,  rx: 14.0, ry: 18.5, spread: 1.14 }
+          ];
+
+          const isHighlightedOvariole = (side === 1 && idx === 2);
+          const partTag = isHighlightedOvariole ? "ovariole" : "vitellarium";
+          const palTag = isHighlightedOvariole ? PAL.ovariole : PAL.vitellarium;
+
+          beads.forEach((b) => {
+            const bx = cx + ov.dx * b.spread;
+            const bz = ov.dz * b.spread;
+            addEggBead(bx, b.y, bz, b.rx, b.ry, palTag, partTag, { xrayAlpha: 0.34 });
+            // Internal developing yolk nucleus (visible clearly in X-ray mode)
+            addEggBead(bx, b.y, bz, b.rx * 0.46, b.ry * 0.46, PAL.yolk, partTag, {
+              xrayAlpha: 0.95,
+              isInternal: true
+            });
+          });
+
+          // 4. Mature Oocyte (largest basal egg cell y: -30)
+          const mx = cx + ov.dx * 1.12;
+          const mz = ov.dz * 1.12;
+          addEggBead(mx, -30, mz, 15.5, 22.5, PAL.matureOocyte, "mature_oocyte", { xrayAlpha: 0.68 });
+          addEggBead(mx, -30, mz, 7.2, 10.5, PAL.yolk, "mature_oocyte", { xrayAlpha: 0.98, isInternal: true });
+
+          // 5. Pedicel (narrow stalk connecting Mature Oocyte into Calyx y: -6 -> 16)
+          addTube([
+            { x: mx, y: -8, z: mz, r: 3.3 },
+            { x: cx + ov.dx * 0.45, y: 6, z: ov.dz * 0.45, r: 3.0 },
+            { x: cx + ov.dx * 0.22, y: 18, z: ov.dz * 0.22, r: 2.8 }
+          ], 4, PAL.pedicel, "pedicel", { xrayAlpha: 0.7 });
+        });
+
+        // 6. Calyx (cup-shaped widened anterior end of lateral oviduct y: 16 -> 36)
+        addTube([
+          { x: cx, y: 16, z: 0, r: 24 },
+          { x: cx - side * 2, y: 26, z: 0, r: 17 },
+          { x: cx - side * 5, y: 36, z: 0, r: 11 }
+        ], 5, PAL.calyx, "calyx", { xrayAlpha: 0.42 });
+
+        // 7. Lateral Oviduct (curving Y-branch down to midline y: 36 -> 74)
+        addTube([
+          { x: cx - side * 5, y: 36, z: 0, r: 10 },
+          { x: side * 56, y: 54, z: 0, r: 9.5 },
+          { x: side * 22, y: 68, z: 0, r: 9.5 },
+          { x: 0, y: 76, z: 0, r: 10.5 }
+        ], 6, PAL.oviduct, "lateral_oviduct", { xrayAlpha: 0.35 });
+      });
+
+      // 8. Common Oviduct (median vertical duct y: 76 -> 134)
+      addTube([
+        { x: 0, y: 76, z: 0, r: 11 },
+        { x: 0, y: 105, z: 0, r: 11.5 },
+        { x: 0, y: 134, z: 0, r: 11 }
+      ], 5, PAL.oviduct, "common_oviduct", { xrayAlpha: 0.32 });
+
+      // 9. Gonopore (opening of common oviduct inside top of genital chamber y: 135)
+      addEggBead(0, 135, 0, 12.5, 5.5, PAL.gonopore, "gonopore", { xrayAlpha: 1.0, isInternal: true });
+
+      // 10. Genital Chamber (Bursa copulatrix / pouch y: 130 -> 194)
+      addTube([
+        { x: 0, y: 130, z: 0, r: 12 },
+        { x: 0, y: 142, z: 0, r: 26 },
+        { x: 0, y: 168, z: 0, r: 29 },
+        { x: 0, y: 194, z: 0, r: 25 }
+      ], 6, PAL.genitalChamber, "genital_chamber", { xrayAlpha: 0.25 });
+
+      // 11. Vulva (external posterior opening at bottom of genital chamber y: 196)
+      addEggBead(0, 196, 0, 25, 6.5, PAL.vulva, "vulva", { xrayAlpha: 0.85 });
+
+      // 12. Spermatheca (duct + bulbous reservoir on left side)
+      addTube([
+        { x: -16, y: 140, z: 10, r: 3.6 },
+        { x: -45, y: 124, z: 16, r: 3.6 },
+        { x: -68, y: 106, z: 18, r: 4.0 }
+      ], 5, PAL.spermatheca, "spermatheca", { xrayAlpha: 0.55 });
+
+      addEggBead(-84, 96, 18, 20, 14, PAL.spermatheca, "spermatheca", { xrayAlpha: 0.65 });
+
+      // 13. Spermathecal Gland (slender tubular gland attached to spermatheca)
+      addTube([
+        { x: -64, y: 108, z: 20, r: 2.8 },
+        { x: -82, y: 80, z: 22, r: 2.8 },
+        { x: -108, y: 64, z: 14, r: 2.6 },
+        { x: -124, y: 46, z: 6, r: 2.3 }
+      ], 5, PAL.spermGland, "spermathecal_gland", { xrayAlpha: 0.75 });
+
+      // 14. Paired Accessory Glands (opening into genital chamber on both sides)
+      [-1, 1].forEach((side) => {
+        addTube([
+          { x: side * 24, y: 162, z: -4, r: 5.5 },
+          { x: side * 66, y: 158, z: -6, r: 5.8 },
+          { x: side * 98, y: 132, z: -5, r: 5.8 },
+          { x: side * 112, y: 94, z: 0, r: 5.5 }
+        ], 6, PAL.accessoryGland, "accessory_gland", { xrayAlpha: 0.65 });
+      });
+
+      /**
+       * =====================================================================
+       * 4. SHADED 3D RENDERING & HIT-TESTING ENGINE
+       * =====================================================================
+       */
+      let hitTargets = []; // Stores projected screen shapes for click detection
+
+      function drawShadedSegment(s, time) {
+        const a = transform3D(s.p1.x, s.p1.y, s.p1.z);
+        const b = transform3D(s.p2.x, s.p2.y, s.p2.z);
+        const avgScale = (a.scale + b.scale) * 0.5;
+        const r1 = Math.max(1.2, s.p1.r * a.scale);
+        const r2 = Math.max(1.2, s.p2.r * b.scale);
+
+        const isSelected =
+          state.selectedId === s.partId ||
+          (state.selectedId === "paired_ovaries" &&
+            (s.partId === "vitellarium" || s.partId === "ovariole" || s.partId === "germarium"));
+        const isHovered = state.hoveredId === s.partId;
+
+        let alpha = 1.0;
+        if (state.xrayMode && !isSelected) {
+          alpha = s.xrayAlpha;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = "round";
+
+        // Outer silhouette / dark shading base
+        ctx.strokeStyle = isSelected ? "#1d4ed8" : s.palette.dark;
+        ctx.lineWidth = (r1 + r2) + (isSelected ? 4.5 : 1.6);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Main mid-tone body
+        ctx.strokeStyle = isSelected ? "#60a5fa" : isHovered ? s.palette.light : s.palette.base;
+        ctx.lineWidth = Math.max(1.5, (r1 + r2) * 0.86);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Specular 3D rim highlight offset toward top-left key light
+        if (r1 + r2 > 4) {
+          const off = Math.min(3.5, (r1 + r2) * 0.16);
+          ctx.strokeStyle = isSelected ? "#dbeafe" : s.palette.light;
+          ctx.lineWidth = Math.max(1.0, (r1 + r2) * 0.32);
+          ctx.beginPath();
+          ctx.moveTo(a.x - off, a.y - off);
+          ctx.lineTo(b.x - off, b.y - off);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        // Record hit target
+        hitTargets.push({
+          type: "segment",
+          x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+          radius: Math.max(9, (r1 + r2) * 0.65),
+          z: (a.z + b.z) * 0.5,
+          partId: s.partId
+        });
+      }
+
+      function drawShadedEllipsoid(e) {
+        const c = transform3D(e.x, e.y, e.z);
+        const rx = Math.max(2, e.rx * c.scale);
+        const ry = Math.max(2, e.ry * c.scale);
+
+        const isSelected =
+          state.selectedId === e.partId ||
+          (state.selectedId === "paired_ovaries" &&
+            (e.partId === "vitellarium" || e.partId === "ovariole" || e.partId === "mature_oocyte"));
+        const isHovered = state.hoveredId === e.partId;
+
+        let alpha = 1.0;
+        if (state.xrayMode && !isSelected) {
+          alpha = e.xrayAlpha;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(c.x, c.y);
+
+        // Radial 3D Phong-like Gradient
+        const grad = ctx.createRadialGradient(
+          -rx * 0.32, -ry * 0.32, rx * 0.08,
+          0, 0, Math.max(rx, ry) * 1.05
+        );
+
+        if (isSelected) {
+          grad.addColorStop(0, "#eff6ff");
+          grad.addColorStop(0.45, "#60a5fa");
+          grad.addColorStop(1, "#1e40af");
+        } else if (isHovered) {
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.5, e.palette.light);
+          grad.addColorStop(1, e.palette.base);
+        } else {
+          grad.addColorStop(0, e.palette.light);
+          grad.addColorStop(0.55, e.palette.base);
+          grad.addColorStop(1, e.palette.dark);
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = isSelected ? 2.2 : 1.0;
+        ctx.strokeStyle = isSelected ? "#1d4ed8" : e.palette.dark;
+        ctx.stroke();
+
+        // Dark lumen opening effect for Gonopore and Vulva
+        if (e.partId === "gonopore" || e.partId === "vulva") {
+          ctx.fillStyle = "#2a0810";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx * 0.58, ry * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        if (!e.isInternal || state.xrayMode) {
+          hitTargets.push({
+            type: "circle",
+            x: c.x, y: c.y,
+            radius: Math.max(10, Math.max(rx, ry)),
+            z: c.z,
+            partId: e.partId
+          });
+        }
+      }
+
+      // Animated Egg Flow Particles (Ovary -> Lateral Oviduct -> Common Oviduct -> Gonopore -> Genital Chamber -> Vulva)
+      function getAnimatedEggs(time) {
+        if (!state.eggFlow) return [];
+        const eggs = [];
+        [-1, 1].forEach((side, idx) => {
+          const phase = ((time * 0.22) + idx * 0.5) % 1;
+          let pt;
+          if (phase < 0.35) {
+            // Lateral oviduct
+            const t = phase / 0.35;
+            pt = {
+              x: side * 78 * (1 - t),
+              y: 26 + t * 50,
+              z: 2
+            };
+          } else if (phase < 0.65) {
+            // Common oviduct down to gonopore
+            const t = (phase - 0.35) / 0.3;
+            pt = {
+              x: 0,
+              y: 76 + t * 60,
+              z: 2
+            };
+          } else {
+            // Genital chamber to vulva
+            const t = (phase - 0.65) / 0.35;
+            pt = {
+              x: 0,
+              y: 136 + t * 64,
+              z: 4
+            };
+          }
+          eggs.push({
+            type: "ellipsoid",
+            x: pt.x, y: pt.y, z: pt.z,
+            rx: 8.5, ry: 12.5,
+            palette: { base: "#fbbf24", light: "#fef9c3", dark: "#b45309" },
+            partId: "mature_oocyte",
+            xrayAlpha: 1.0,
+            isInternal: true
+          });
+        });
+        return eggs;
+      }
+
+      // Draw Turntable 360° Ring Under Model
+      function drawTurntableRing() {
+        const steps = 64;
+        const r = 135;
+        const y = 216;
+        ctx.save();
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.32)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const ang = (i / steps) * Math.PI * 2;
+          const p = transform3D(Math.cos(ang) * r, y, Math.sin(ang) * r);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw 3D Projected Labels & Leader Lines
+      let labelHitBoxes = [];
+      function draw3DLabels() {
+        labelHitBoxes = [];
+        if (!state.showLabels) return;
+
+        // Sort labels back-to-front by Z so front labels draw cleanly on top
+        const projectedLabels = ORGANS.map((org) => {
+          const anchor = transform3D(org.anchor3D.x, org.anchor3D.y, org.anchor3D.z);
+          const pos = transform3D(org.label3D.x, org.label3D.y, org.label3D.z);
+          return { org, anchor, pos };
+        }).sort((a, b) => b.pos.z - a.pos.z);
+
+        ctx.save();
+        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textBaseline = "middle";
+
+        projectedLabels.forEach(({ org, anchor, pos }) => {
+          const isSelected = state.selectedId === org.id;
+          const isHovered = state.hoveredId === org.id;
+
+          // Leader line from organ anchor to label pill
+          ctx.strokeStyle = isSelected ? "#1d4ed8" : "rgba(71, 85, 105, 0.65)";
+          ctx.lineWidth = isSelected ? 1.8 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(anchor.x, anchor.y);
+          ctx.lineTo(pos.x, pos.y);
+          ctx.stroke();
+
+          // Anchor dot on organ
+          ctx.fillStyle = isSelected ? "#2563eb" : org.color;
+          ctx.beginPath();
+          ctx.arc(anchor.x, anchor.y, isSelected ? 3.8 : 2.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Pill dimensions
+          const text = org.label;
+          const textW = ctx.measureText(text).width;
+          const padX = 9;
+          const pillW = textW + padX * 2 + 10;
+          const pillH = 21;
+          const px = pos.x - pillW * 0.5;
+          const py = pos.y - pillH * 0.5;
+
+          // Pill background
+          ctx.fillStyle = isSelected
+            ? "#0f172a"
+            : isHovered
+            ? "#ffffff"
+            : "rgba(255, 255, 255, 0.92)";
+          ctx.strokeStyle = isSelected
+            ? "#0f172a"
+            : isHovered
+            ? "#2563eb"
+            : "rgba(148, 163, 184, 0.7)";
+          ctx.lineWidth = isSelected || isHovered ? 1.6 : 1.0;
+
+          roundRect(ctx, px, py, pillW, pillH, 10.5);
+          ctx.fill();
+          ctx.stroke();
+
+          // Color indicator dot inside pill
+          ctx.fillStyle = org.color;
+          ctx.beginPath();
+          ctx.arc(px + 9, pos.y, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Label text
+          ctx.fillStyle = isSelected ? "#ffffff" : "#1e293b";
+          ctx.fillText(text, px + 16, pos.y + 0.5);
+
+          labelHitBoxes.push({
+            x: px, y: py, w: pillW, h: pillH,
+            partId: org.id
+          });
+        });
+
+        ctx.restore();
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      /**
+       * =====================================================================
+       * 5. MAIN RENDER LOOP
+       * =====================================================================
+       */
+      function render(now) {
+        const time = now * 0.001;
+
+        // Smooth camera transitions
+        if (state.animGoal) {
+          const g = state.animGoal;
+          const t = Math.min(1, (now - g.startTime) / g.duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          state.yaw = g.sy + (g.ey - g.sy) * ease;
+          state.pitch = g.sp + (g.ep - g.sp) * ease;
+          state.zoom = g.sz + (g.ez - g.sz) * ease;
+          state.panX = g.spx + (g.epx - g.spx) * ease;
+          state.panY = g.spy + (g.epy - g.spy) * ease;
+          if (t >= 1) state.animGoal = null;
+        } else if (state.autoRotate) {
+          state.yaw += 0.012;
+        }
+
+        // Update degree indicator
+        const deg = (((Math.round((state.yaw * 180) / Math.PI) % 360) + 360) % 360);
+        document.getElementById("angle-readout").textContent = `${deg}°`;
+
+        // Clear canvas
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        drawTurntableRing();
+
+        // Combine static primitives + animated eggs and sort back-to-front by transformed Z
+        const allItems = STATIC_PRIMITIVES.concat(getAnimatedEggs(time));
+        const sorted = allItems.map((item) => {
+          let zDepth = 0;
+          if (item.type === "segment") {
+            const za = transform3D(item.p1.x, item.p1.y, item.p1.z).z;
+            const zb = transform3D(item.p2.x, item.p2.y, item.p2.z).z;
+            zDepth = (za + zb) * 0.5;
+          } else {
+            zDepth = transform3D(item.x, item.y, item.z).z;
+          }
+          // Slightly bias internal structures when X-ray is active so they remain visible
+          if (state.xrayMode && item.isInternal) {
+            zDepth -= 25;
+          }
+          return { item, zDepth };
+        }).sort((a, b) => b.zDepth - a.zDepth);
+
+        hitTargets = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const it = sorted[i].item;
+          if (it.type === "segment") drawShadedSegment(it, time);
+          else drawShadedEllipsoid(it);
+        }
+
+        draw3DLabels();
+        ctx.restore();
+
+        requestAnimationFrame(render);
+      }
+
+      /**
+       * =====================================================================
+       * 6. MOUSE & TOUCH INTERACTION (360° ROTATE, ZOOM, PAN, CLICK)
+       * =====================================================================
+       */
+      let isDragging = false;
+      let dragButton = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let downX = 0;
+      let downY = 0;
+      let pinchDist = 0;
+
+      function getHitPart(clientX, clientY) {
+        // 1. Check floating labels first (highest priority)
+        for (let i = labelHitBoxes.length - 1; i >= 0; i--) {
+          const b = labelHitBoxes[i];
+          if (clientX >= b.x && clientX <= b.x + b.w && clientY >= b.y && clientY <= b.y + b.h) {
+            return b.partId;
+          }
+        }
+        // 2. Check 3D organ meshes (front-most Z wins)
+        let bestPart = null;
+        let bestZ = Infinity;
+        for (let i = 0; i < hitTargets.length; i++) {
+          const h = hitTargets[i];
+          let dist = Infinity;
+          if (h.type === "circle") {
+            dist = Math.hypot(clientX - h.x, clientY - h.y);
+          } else {
+            dist = pointToSegmentDist(clientX, clientY, h.x1, h.y1, h.x2, h.y2);
+          }
+          if (dist <= h.radius && h.z < bestZ) {
+            bestZ = h.z;
+            bestPart = h.partId;
+          }
+        }
+        return bestPart;
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      canvas.addEventListener("mousedown", (e) => {
+        state.animGoal = null;
+        isDragging = true;
+        dragButton = e.button;
+        lastX = downX = e.clientX;
+        lastY = downY = e.clientY;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          if (dragButton === 2 || e.shiftKey) {
+            state.panX += dx;
+            state.panY += dy;
+          } else {
+            state.yaw += dx * 0.0085;
+            state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0075));
+          }
+        } else {
+          const hit = getHitPart(e.clientX, e.clientY);
+          state.hoveredId = hit;
+          canvas.style.cursor = hit ? "pointer" : "grab";
+        }
+      });
+
+      window.addEventListener("mouseup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+          const hit = getHitPart(e.clientX, e.clientY);
+          if (hit) selectOrgan(hit, false);
+        }
+      });
+
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.animGoal = null;
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        state.zoom = Math.max(0.45, Math.min(2.8, state.zoom * factor));
+      }, { passive: false });
+
+      // Touch Support (1-finger rotate/tap, 2-finger pinch zoom & pan)
+      canvas.addEventListener("touchstart", (e) => {
+        state.animGoal = null;
+        if (e.touches.length === 1) {
+          isDragging = true;
+          lastX = downX = e.touches[0].clientX;
+          lastY = downY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchDist = Math.hypot(dx, dy);
+          lastX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          lastY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && isDragging) {
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          state.yaw += dx * 0.0095;
+          state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0085));
+        } else if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (pinchDist > 0) {
+            state.zoom = Math.max(0.45, Math.min(2.8, state.zoom * (dist / pinchDist)));
+          }
+          pinchDist = dist;
+
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+          state.panX += midX - lastX;
+          state.panY += midY - lastY;
+          lastX = midX;
+          lastY = midY;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", (e) => {
+        if (e.changedTouches.length === 1 && isDragging) {
+          const tx = e.changedTouches[0].clientX;
+          const ty = e.changedTouches[0].clientY;
+          if (Math.hypot(tx - downX, ty - downY) < 8) {
+            const hit = getHitPart(tx, ty);
+            if (hit) selectOrgan(hit, false);
+          }
+        }
+        isDragging = false;
+        pinchDist = 0;
+      });
+
+      /**
+       * =====================================================================
+       * 7. STUDY CARD & UI CONTROLS WIRING
+       * =====================================================================
+       */
+      const chipsGrid = document.getElementById("chips-grid");
+      ORGANS.forEach((org) => {
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.dataset.id = org.id;
+        chip.innerHTML = `<span class="chip-dot" style="background:${org.color}"></span><span>${org.titleEn}</span>`;
+        chip.addEventListener("click", () => selectOrgan(org.id, true));
+        chipsGrid.appendChild(chip);
+      });
+
+      function animateCamera(yaw, pitch, zoom, panX, panY) {
+        state.animGoal = {
+          startTime: performance.now(),
+          duration: 520,
+          sy: state.yaw, ey: yaw,
+          sp: state.pitch, ep: pitch,
+          sz: state.zoom, ez: zoom,
+          spx: state.panX, epx: panX,
+          spy: state.panY, epy: panY
+        };
+      }
+
+      function renderStudyCard() {
+        const org = ORGANS.find((o) => o.id === state.selectedId) || ORGANS[1];
+        document.getElementById("info-dot").style.background = org.color;
+
+        const titleEl = document.getElementById("info-title");
+        const descEl = document.getElementById("info-desc");
+
+        if (state.lang === "en") {
+          titleEl.textContent = org.titleEn;
+          descEl.innerHTML = `<div class="lang-box en"><span class="lang-tag">Anatomy & Function</span>${org.en}</div>`;
+        } else if (state.lang === "hi") {
+          titleEl.textContent = org.titleHi;
+          descEl.innerHTML = `<div class="lang-box hi"><span class="lang-tag">संरचना और कार्य</span>${org.hi}</div>`;
+        } else {
+          titleEl.textContent = `${org.titleEn} • ${org.titleHi}`;
+          descEl.innerHTML = `
+            <div class="lang-box en"><span class="lang-tag">English</span>${org.en}</div>
+            <div class="lang-box hi"><span class="lang-tag">हिन्दी व्याख्या</span>${org.hi}</div>
+          `;
+        }
+
+        document.querySelectorAll(".chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.id === org.id);
+        });
+      }
+
+      function selectOrgan(id, shouldZoom) {
+        state.selectedId = id;
+        const org = ORGANS.find((o) => o.id === id);
+        if (!org) return;
+
+        // Auto-turn on X-ray if user inspects internal gonopore
+        if (id === "gonopore" && !state.xrayMode) {
+          state.xrayMode = true;
+          document.getElementById("btn-xray").classList.add("active-purple");
+        }
+
+        renderStudyCard();
+
+        if (state.collapsed) {
+          state.collapsed = false;
+          document.getElementById("info-body").style.display = "block";
+          document.getElementById("btn-collapse").textContent = "▾";
+        }
+
+        if (shouldZoom && org.focus) {
+          animateCamera(state.yaw, state.pitch, org.focus.zoom, -org.focus.x * 0.65, -org.focus.y * 0.65 + 18);
+        }
+      }
+
+      // Language buttons
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.lang = btn.dataset.lang;
+          document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderStudyCard();
+        });
+      });
+
+      // Labels toggle
+      const btnLabels = document.getElementById("btn-labels");
+      btnLabels.addEventListener("click", () => {
+        state.showLabels = !state.showLabels;
+        btnLabels.classList.toggle("active-blue", state.showLabels);
+      });
+
+      // X-Ray toggle
+      const btnXray = document.getElementById("btn-xray");
+      btnXray.addEventListener("click", () => {
+        state.xrayMode = !state.xrayMode;
+        btnXray.classList.toggle("active-purple", state.xrayMode);
+      });
+
+      // Egg Flow animation toggle
+      const btnFlow = document.getElementById("btn-flow");
+      btnFlow.addEventListener("click", () => {
+        state.eggFlow = !state.eggFlow;
+        btnFlow.classList.toggle("active-emerald", state.eggFlow);
+        if (state.eggFlow && !state.xrayMode) {
+          state.xrayMode = true;
+          btnXray.classList.add("active-purple");
+        }
+      });
+
+      // Auto-Rotate toggle
+      const btnRotate = document.getElementById("btn-rotate");
+      btnRotate.addEventListener("click", () => {
+        state.autoRotate = !state.autoRotate;
+        btnRotate.classList.toggle("active", state.autoRotate);
+      });
+
+      // Zoom & Reset buttons
+      document.getElementById("btn-zoom-in").addEventListener("click", () => {
+        state.zoom = Math.min(2.8, state.zoom * 1.18);
+      });
+      document.getElementById("btn-zoom-out").addEventListener("click", () => {
+        state.zoom = Math.max(0.45, state.zoom * 0.85);
+      });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        animateCamera(0, 0.08, 1.0, 0, 18);
+      });
+
+      // Focus button on study card
+      document.getElementById("btn-focus").addEventListener("click", () => {
+        selectOrgan(state.selectedId, true);
+      });
+
+      // Collapse study card
+      document.getElementById("btn-collapse").addEventListener("click", () => {
+        state.collapsed = !state.collapsed;
+        document.getElementById("info-body").style.display = state.collapsed ? "none" : "block";
+        document.getElementById("btn-collapse").textContent = state.collapsed ? "▴" : "▾";
+      });
+
+      // Bottom Camera View Presets
+      const PRESETS = {
+        front:       { yaw: 0.0,   pitch: 0.08, zoom: 1.0,  panX: 0,   panY: 18 },
+        perspective: { yaw: 0.68,  pitch: 0.24, zoom: 1.05, panX: 0,   panY: 18 },
+        side:        { yaw: 1.57,  pitch: 0.05, zoom: 1.05, panX: 0,   panY: 18 },
+        top:         { yaw: 0.0,   pitch: 1.25, zoom: 1.0,  panX: 0,   panY: 18 },
+        ovary:       { yaw: 0.22,  pitch: 0.10, zoom: 1.55, panX: -95, panY: 145 },
+        lower:       { yaw: 0.15,  pitch: 0.12, zoom: 1.65, panX: 0,   panY: -175 }
+      };
+
+      document.querySelectorAll(".view-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.view];
+          if (!p) return;
+          document.querySelectorAll(".view-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          animateCamera(p.yaw, p.pitch, p.zoom, p.panX, p.panY);
+        });
+      });
+
+      // Start immediately
+      renderStudyCard();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

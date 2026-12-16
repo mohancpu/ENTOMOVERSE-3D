@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tracheal System of Respiration — 3D Interactive Microscopic Anatomy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 55% 48%, #1e293b 0%, #0f172a 62%, #020617 100%);
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas#scene3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas#scene3d:active {
+      cursor: grabbing;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(71, 85, 105, 0.6);
+      border-radius: 16px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #facc15;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #fbbf24;
+    }
+
+    .btn.active-blue {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    .btn.active-purple {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #8b5cf6;
+    }
+
+    .btn.active-cyan {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0ea5e9;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      background: #0f172a;
+      padding: 2px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    /* Right Zoom Slider & Angle Controls */
+    .zoom-controls {
+      position: fixed;
+      top: 72px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 7px 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(71, 85, 105, 0.6);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:hover {
+      background: #334155;
+    }
+
+    .zoom-slider-wrap {
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="range"].vertical-zoom {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 84px;
+      height: 5px;
+      background: #334155;
+      border-radius: 4px;
+      transform: rotate(-90deg);
+      cursor: pointer;
+    }
+
+    input[type="range"].vertical-zoom::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+    }
+
+    .angle-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #38bdf8;
+      text-align: center;
+    }
+
+    /* Interactive Study Card */
+    .info-card {
+      position: fixed;
+      top: 72px;
+      left: 12px;
+      width: 355px;
+      max-width: calc(100vw - 24px);
+      z-index: 22;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(71, 85, 105, 0.65);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .info-header {
+      background: linear-gradient(90deg, #1e293b, #0f172a);
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .info-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .info-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #38bdf8;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .info-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    /* Sequential Prev / Next Organ Stepper */
+    .stepper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+
+    .step-btn {
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .step-btn:hover {
+      background: #2563eb;
+      border-color: #3b82f6;
+    }
+
+    .step-counter {
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .info-body {
+      padding: 11px 13px;
+      max-height: calc(100vh - 180px);
+      overflow-y: auto;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .meta-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .meta-pill.amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .lang-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .lang-box.en {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid #334155;
+      color: #e2e8f0;
+    }
+
+    .lang-box.hi {
+      background: rgba(69, 26, 3, 0.45);
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      color: #fef3c7;
+    }
+
+    .lang-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .lang-box.en .lang-tag { color: #38bdf8; }
+    .lang-box.hi .lang-tag { color: #fbbf24; }
+
+    .chips-header {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin: 8px 0 6px;
+      padding-top: 8px;
+      border-top: 1px solid #334155;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 10.8px;
+      font-weight: 600;
+      padding: 4.5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .chip.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Camera View Presets Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      max-width: calc(100vw - 24px);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(71, 85, 105, 0.65);
+      border-radius: 15px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+      overflow-x: auto;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .view-btn:hover {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .view-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    @media (max-width: 820px) {
+      .brand-text p {
+        display: none;
+      }
+      .info-card {
+        top: auto;
+        bottom: 58px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+      }
+      .info-body {
+        max-height: 155px;
+      }
+      .zoom-controls {
+        top: 66px;
+        right: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 100% Self-Contained HTML5 Canvas 3D Renderer -->
+    <canvas id="scene3d"></canvas>
+
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🫁</div>
+        <div class="brand-text">
+          <h1>TRACHEAL SYSTEM OF RESPIRATION (3D Microscopic Model)</h1>
+          <p>Drag 360° to Rotate • Scroll/Pinch to Zoom • Click any Part or Label to Inspect</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="lang-group" title="Switch Language / भाषा बदलें">
+          <button class="lang-btn active" data-lang="both">EN + हिं</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+
+        <button id="btn-labels" class="btn active-blue" title="Cycle 3D Text Mode: All Labels → Quiz Mode → Labels OFF">
+          🏷️ Text: All
+        </button>
+
+        <button id="btn-xray" class="btn" title="X-Ray / Cutaway Sleeve (Reveal Spiral Taenidia Inside Entire Trachea)">
+          👁️ X-Ray
+        </button>
+
+        <button id="btn-flow" class="btn" title="Animate O₂ Inspiration & CO₂ Expiration Gas Diffusion">
+          💨 O₂ / CO₂ Flow
+        </button>
+
+        <button id="btn-rotate" class="btn" title="Auto-Rotate 360°">
+          🔄 360° Spin
+        </button>
+      </div>
+    </header>
+
+    <!-- Right Zoom Slider & Angle Controls -->
+    <div class="zoom-controls">
+      <button id="btn-zoom-in" class="zoom-btn" title="Zoom In">+</button>
+      <div class="zoom-slider-wrap">
+        <input id="zoom-slider" class="vertical-zoom" type="range" min="45" max="260" value="96" title="Zoom Level" />
+      </div>
+      <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out">−</button>
+      <div id="angle-readout" class="angle-badge">0°</div>
+      <button id="btn-reset" class="zoom-btn" style="font-size:13px;" title="Reset View">⌂</button>
+    </div>
+
+    <!-- Interactive Study Card -->
+    <aside class="info-card" id="info-card">
+      <div class="info-header">
+        <div class="info-title-wrap">
+          <span class="info-dot" id="info-dot"></span>
+          <div class="info-title" id="info-title">External opening or spiracle</div>
+        </div>
+        <div class="info-actions">
+          <button id="btn-focus" class="mini-btn" title="Zoom to Selected Structure">Zoom</button>
+          <button id="btn-collapse" class="mini-btn" title="Minimize/Expand">▾</button>
+        </div>
+      </div>
+
+      <!-- Sequential Organ Stepper -->
+      <div class="stepper-bar">
+        <button id="btn-prev-organ" class="step-btn" title="Previous Structure">◀ Prev</button>
+        <span class="step-counter" id="step-counter">2 / 10 • Spiracle Entry</span>
+        <button id="btn-next-organ" class="step-btn" title="Next Structure">Next ▶</button>
+      </div>
+
+      <div class="info-body" id="info-body">
+        <div class="meta-badges" id="meta-badges"></div>
+        <div id="info-desc"></div>
+
+        <div class="chips-header">All 10 Structures (Body Wall → Muscle Fibers)</div>
+        <div class="chips-grid" id="chips-grid"></div>
+      </div>
+    </aside>
+
+    <!-- Bottom Camera View Presets -->
+    <nav class="bottom-bar">
+      <button class="view-btn active" data-view="front">Front Diagram (0°)</button>
+      <button class="view-btn" data-view="angled">3D Angled View</button>
+      <button class="view-btn" data-view="spiracle">Spiracle Close-up</button>
+      <button class="view-btn" data-view="cutaway">Cutaway Branch View</button>
+      <button class="view-btn" data-view="tracheole">Tracheole-Tissue Junction</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * =====================================================================
+       * 1. ALL 10 EXACT ANATOMICAL LABELS FROM THE DIAGRAM (Left to Right)
+       * =====================================================================
+       */
+      const ORGANS = [
+        {
+          id: "body_wall",
+          label: "Body wall",
+          titleEn: "Body Wall (Epidermal & Cuticular Layer)",
+          titleHi: "शरीर भित्ति (Body Wall)",
+          zone: "1. Lateral Entry",
+          feature: "Ectodermal Invagination",
+          color: "#f59e0b",
+          label3D: { x: -292, y: -88, z: 16 },
+          anchor3D: { x: -242, y: -72, z: 8 },
+          focus: { x: -215, y: -15, zoom: 1.65 },
+          en: "The outer integument (cuticle + single layer of epidermal cells) of the insect's thorax or abdomen. The tracheal system develops as an inward ectodermal invagination of this body wall.",
+          hi: "कीट के वक्ष या उदर की बाहरी शरीर भित्ति (क्यूटिकल और एपिडर्मल कोशिकाओं की परत)। श्वास नलिकाएं इसी शरीर भित्ति के भीतर की ओर धंसने (ectodermal invagination) से बनती हैं।"
+        },
+        {
+          id: "spiracle",
+          label: "External opening or spiracle",
+          titleEn: "External Opening or Spiracle",
+          titleHi: "बाह्य छिद्र या स्पाइरैकल (Spiracle)",
+          zone: "1. Lateral Entry",
+          feature: "Air Intake & Water Conservation",
+          color: "#38bdf8",
+          label3D: { x: -295, y: 18, z: 22 },
+          anchor3D: { x: -245, y: -6, z: 12 },
+          focus: { x: -215, y: -5, zoom: 1.75 },
+          en: "The lateral pore in the body wall through which atmospheric oxygen enters the tracheal system and carbon dioxide exits. Insects possess up to 10 pairs (2 thoracic, 8 abdominal) equipped with valves to minimize water loss.",
+          hi: "शरीर भित्ति में स्थित पार्श्व छिद्र जिसके माध्यम से बाहरी ऑक्सीजन श्वास नली में प्रवेश करती है और CO₂ बाहर निकलती है। कीटों में अधिकतम 10 जोड़ी स्पाइरैकल होते हैं।"
+        },
+        {
+          id: "epithelial_cells",
+          label: "Epithelial cells",
+          titleEn: "Epithelial Cells (Tracheal Matrix)",
+          titleHi: "उपकला कोशिकाएं (Epithelial Cells)",
+          zone: "2. Tracheal Wall",
+          feature: "Secretes Cuticular Intima",
+          color: "#fbbf24",
+          label3D: { x: -165, y: -96, z: 24 },
+          anchor3D: { x: -145, y: -26, z: 18 },
+          focus: { x: -135, y: -15, zoom: 1.65 },
+          en: "A continuous polygonal layer of flat ectodermal epithelial cells forming the outer cellular wall of the trachea. These cells secrete the inner cuticular intima (taenidia) and renew it at each moult.",
+          hi: "श्वास नली की बाहरी कोशिकीय दीवार बनाने वाली उपकला कोशिकाओं की परत। ये कोशिकाएं भीतर की क्यूटिकुलर इंटिमा (टीनीडिया) का स्राव करती हैं।"
+        },
+        {
+          id: "lining_intima",
+          label: "Lining or intima",
+          titleEn: "Lining or Intima (Spiral Taenidia)",
+          titleHi: "भीतरी अस्तर या इंटिमा (Intima / Taenidia)",
+          zone: "2. Tracheal Wall",
+          feature: "Spiral Ridges Prevent Collapse",
+          color: "#fb7185",
+          label3D: { x: -165, y: -56, z: 16 },
+          anchor3D: { x: -202, y: -14, z: 6 },
+          focus: { x: -175, y: -10, zoom: 1.75 },
+          en: "The inner cuticular lining of the trachea reinforced with helical/spiral thickenings called taenidia. These rings keep the airway flexible while preventing it from collapsing under pressure.",
+          hi: "श्वास नली की भीतरी क्यूटिकुलर परत जिसमें सर्पिल वलय (taenidia) होते हैं। ये छल्ले नली को लचीला बनाए रखते हैं और पिचकने से बचाते हैं।"
+        },
+        {
+          id: "main_trachea",
+          label: "Main trachea",
+          titleEn: "Main Trachea (Primary Trunk)",
+          titleHi: "मुख्य श्वास नली (Main Trachea)",
+          zone: "3. Conducting Trunk",
+          feature: "Primary Wide Airway",
+          color: "#0ea5e9",
+          label3D: { x: -135, y: 54, z: 18 },
+          anchor3D: { x: -135, y: 18, z: 10 },
+          focus: { x: -125, y: 0, zoom: 1.55 },
+          en: "The wide primary tracheal tube extending inward from the spiracular opening, lined internally by spiral taenidia and surrounded externally by epithelial cells.",
+          hi: "स्पाइरैकल से भीतर की ओर जाने वाली चौड़ी प्राथमिक श्वास नली, जिसके भीतर टीनीडिया वलय और बाहर उपकला कोशिकाएं होती हैं।"
+        },
+        {
+          id: "trachea_span",
+          label: "Trachea",
+          titleEn: "Trachea (Main Trunk + Tracheal Branch)",
+          titleHi: "ट्रैकिया (पूर्ण श्वास नली तंत्र)",
+          zone: "3. Conducting Trunk",
+          feature: "Complete Cuticular Airway",
+          color: "#38bdf8",
+          label3D: { x: -95, y: 92, z: 14 },
+          anchor3D: { x: -85, y: 52, z: 8 },
+          focus: { x: -90, y: 15, zoom: 1.35 },
+          en: "Encompasses both the Main trachea and its subdividing Tracheal branches—the entire system of taenidia-reinforced air tubes before terminating at the tracheoblast end-cell.",
+          hi: "इसमें मुख्य श्वास नली (Main trachea) और उसकी शाखाएं (Tracheal branches) दोनों सम्मिलित हैं—अर्थात् ट्रैकियोब्लास्ट कोशिका से पहले तक की संपूर्ण वायु नली।"
+        },
+        {
+          id: "tracheal_branch",
+          label: "Tracheal branch",
+          titleEn: "Tracheal Branch (Secondary Division)",
+          titleHi: "श्वास नली शाखा (Tracheal Branch)",
+          zone: "4. Branching Zone",
+          feature: "Tapers Toward Target Tissues",
+          color: "#2dd4bf",
+          label3D: { x: -18, y: 112, z: 16 },
+          anchor3D: { x: 18, y: 42, z: 8 },
+          focus: { x: 15, y: 15, zoom: 1.65 },
+          en: "Smaller secondary tubes bifurcating from the main trachea to distribute oxygen toward specific organs and muscle groups. Still reinforced by fine spiral taenidia.",
+          hi: "मुख्य श्वास नली से विभाजित होने वाली संकरी द्वितीयक शाखाएं जो विभिन्न अंगों और मांसपेशियों की ओर ऑक्सीजन ले जाती हैं।"
+        },
+        {
+          id: "epithelium_removed",
+          label: "Epithelium removed",
+          titleEn: "Epithelium Removed (Exposed Taenidia)",
+          titleHi: "उपकला रहित भाग (Epithelium Removed)",
+          zone: "4. Cutaway View",
+          feature: "Reveals Helical Taenidia Rings",
+          color: "#f43f5e",
+          label3D: { x: 52, y: -96, z: 20 },
+          anchor3D: { x: 24, y: 16, z: 10 },
+          focus: { x: 22, y: 10, zoom: 1.85 },
+          en: "An anatomical cutaway section on the tracheal branch where the outer epithelial cell sleeve is peeled away, directly exposing the ribbed spiral intima (taenidia) underneath.",
+          hi: "श्वास नली शाखा का वह अनावृत भाग जहाँ बाहरी उपकला कोशिकाओं (epithelium) को हटाकर भीतर के सर्पिल वलयों (taenidia) को स्पष्ट दिखाया गया है।"
+        },
+        {
+          id: "tracheoles",
+          label: "Tracheoles",
+          titleEn: "Tracheoles (< 1 µm Gas-Exchange Tubules)",
+          titleHi: "ट्रैकियोल्स (सूक्ष्म गैस विनिमय नलिकाएं)",
+          zone: "5. Exchange Interface",
+          feature: "No Taenidia • Permeable Cuticulin",
+          color: "#4ade80",
+          label3D: { x: 175, y: -86, z: 22 },
+          anchor3D: { x: 165, y: -18, z: 14 },
+          focus: { x: 165, y: 5, zoom: 1.75 },
+          en: "Ultra-fine (< 1 µm diameter), blind-ending intracellular tubules radiating from the stellate tracheoblast cell. Taenidia and wax are absent; their permeable cuticulin walls allow direct O₂ and CO₂ diffusion into cells.",
+          hi: "तारे जैसी ट्रैकियोब्लास्ट कोशिका से निकलने वाली 1 माइक्रोमीटर से भी पतली बंद सिरे वाली नलिकाएं। इनमें टीनीडिया नहीं होते; इनकी पारगम्य दीवारों से सीधे कोशिकाओं में गैसों का आदान-प्रदान होता है।"
+        },
+        {
+          id: "muscle_tissue",
+          label: "Target tissue / muscle fibers",
+          titleEn: "Target Tissue / Striated Muscle Fibers",
+          titleHi: "लक्ष्य ऊतक / मांसपेशी तंतु (Muscle Fibers)",
+          zone: "5. Cellular Respiration",
+          feature: "Direct Aerobic O₂ Delivery",
+          color: "#c084fc",
+          label3D: { x: 278, y: 92, z: 18 },
+          anchor3D: { x: 245, y: 42, z: 10 },
+          focus: { x: 215, y: 10, zoom: 1.65 },
+          en: "Respiring target cells (such as flight muscle fibers) closely contacted and indented by tracheole endings. Oxygen diffuses directly from tracheoles into mitochondria without requiring blood (haemolymph) transport.",
+          hi: "श्वसन करने वाले लक्ष्य ऊतक या मांसपेशी तंतु, जिनसे ट्रैकियोल्स के सिरे सीधे जुड़ते हैं और रक्त (haemolymph) की सहायता के बिना सीधे ऑक्सीजन पहुंचाते हैं।"
+        }
+      ];
+
+      /**
+       * =====================================================================
+       * 2. PURE JAVASCRIPT 3D ENGINE STATE & PERSPECTIVE PROJECTION
+       * =====================================================================
+       */
+      const canvas = document.getElementById("scene3d");
+      const ctx = canvas.getContext("2d");
+
+      const state = {
+        yaw: 0.0,
+        pitch: 0.06,
+        zoom: 0.96,
+        panX: 35,
+        panY: 16,
+        selectedId: "spiracle",
+        hoveredId: null,
+        labelMode: "all",     // 'all' | 'selected' (Quiz) | 'off'
+        xrayMode: false,
+        gasFlow: false,
+        autoRotate: false,
+        lang: "both",         // 'both' | 'en' | 'hi'
+        collapsed: false,
+        animGoal: null
+      };
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function transform3D(x, y, z) {
+        const cosY = Math.cos(state.yaw);
+        const sinY = Math.sin(state.yaw);
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+
+        const cosX = Math.cos(state.pitch);
+        const sinX = Math.sin(state.pitch);
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+
+        const fov = 860;
+        const viewerDist = 760;
+        const depth = Math.max(160, viewerDist + z2);
+        const baseScale = Math.min(window.innerWidth * 0.86, window.innerHeight * 1.15) / 600;
+        const scale = (fov / depth) * baseScale * state.zoom;
+
+        const sx = window.innerWidth * 0.5 + state.panX + x1 * scale;
+        const sy = window.innerHeight * 0.51 + state.panY + y2 * scale;
+
+        return { x: sx, y: sy, z: z2, scale };
+      }
+
+      /**
+       * =====================================================================
+       * 3. 3D ANATOMICAL GEOMETRY BUILDER (Exact Match to Diagram)
+       *    Left (-248) -> Right (+255)
+       * =====================================================================
+       */
+      function sampleSpline(pts, stepsPerSeg) {
+        const out = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(pts.length - 1, i + 2)];
+          for (let s = 0; s < stepsPerSeg; s++) {
+            const t = s / stepsPerSeg;
+            const t2 = t * t;
+            const t3 = t2 * t;
+            const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+            const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+            const z = 0.5 * ((2 * p1.z) + (-p0.z + p2.z) * t + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * t2 + (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * t3);
+            const r = p1.r + (p2.r - p1.r) * t;
+            out.push({ x, y, z, r });
+          }
+        }
+        out.push(pts[pts.length - 1]);
+        return out;
+      }
+
+      const STATIC_PRIMITIVES = [];
+
+      function addTube(points, steps, palette, partId, options = {}) {
+        const sampled = sampleSpline(points, steps);
+        for (let i = 0; i < sampled.length - 1; i++) {
+          STATIC_PRIMITIVES.push({
+            type: "segment",
+            p1: sampled[i],
+            p2: sampled[i + 1],
+            palette,
+            partId,
+            xrayAlpha: options.xrayAlpha !== undefined ? options.xrayAlpha : 0.25,
+            isInternal: !!options.isInternal
+          });
+        }
+      }
+
+      function addBead(x, y, z, rx, ry, palette, partId, options = {}) {
+        STATIC_PRIMITIVES.push({
+          type: "ellipsoid",
+          x, y, z, rx, ry,
+          palette,
+          partId,
+          xrayAlpha: options.xrayAlpha !== undefined ? options.xrayAlpha : 0.35,
+          isInternal: !!options.isInternal
+        });
+      }
+
+      const PAL = {
+        bodyWall:     { base: "#d97706", light: "#fde68a", dark: "#78350f" },
+        spiracle:     { base: "#0284c7", light: "#bae6fd", dark: "#0c4a6e" },
+        epithelial:   { base: "#f59e0b", light: "#fef3c7", dark: "#92400e" },
+        intima:       { base: "#fb7185", light: "#ffe4e6", dark: "#9f1239" },
+        taenidiaRing: { base: "#f43f5e", light: "#fecdd3", dark: "#881337" },
+        tracheaCore:  { base: "#38bdf8", light: "#e0f2fe", dark: "#0369a1" },
+        tracheoblast: { base: "#10b981", light: "#a7f3d0", dark: "#065f46" },
+        tracheole:    { base: "#22c55e", light: "#bbf7d0", dark: "#14532d" },
+        muscle:       { base: "#a855f7", light: "#e9d5ff", dark: "#4c1d95" },
+        muscleNuclei: { base: "#581c87", light: "#c084fc", dark: "#2e1065" }
+      };
+
+      // =====================================================================
+      // 1. BODY WALL & EXTERNAL OPENING OR SPIRACLE (Left: x = -245)
+      // =====================================================================
+      // Upper body wall segment (y: -102 -> -18)
+      addTube([
+        { x: -244, y: -102, z: 0, r: 8.5 },
+        { x: -244, y: -60,  z: 0, r: 9.0 },
+        { x: -244, y: -20,  z: 0, r: 9.5 }
+      ], 4, PAL.bodyWall, "body_wall", { xrayAlpha: 0.65 });
+
+      // Lower body wall segment (y: +14 -> +98)
+      addTube([
+        { x: -244, y: 14, z: 0, r: 9.5 },
+        { x: -244, y: 56, z: 0, r: 9.0 },
+        { x: -244, y: 98, z: 0, r: 8.5 }
+      ], 4, PAL.bodyWall, "body_wall", { xrayAlpha: 0.65 });
+
+      // Body wall cellular block texture along vertical wall
+      for (let by = -96; by <= 92; by += 13) {
+        if (by > -22 && by < 16) continue; // Leave spiracle pore open!
+        addBead(-244, by, 6, 6.5, 5.2, PAL.epithelial, "body_wall", { xrayAlpha: 0.6 });
+      }
+
+      // External Opening or Spiracle (Pore lips at x = -244, y = -3)
+      addBead(-244, -14, 0, 7.0, 4.5, PAL.spiracle, "spiracle", { xrayAlpha: 0.9 });
+      addBead(-244, 8,   0, 7.0, 4.5, PAL.spiracle, "spiracle", { xrayAlpha: 0.9 });
+
+      // =====================================================================
+      // 2. MAIN TRACHEA, LINING/INTIMA & EPITHELIAL CELLS (x = -238 to -42)
+      // =====================================================================
+      // Inner Cuticular Lumen / Intima Tube (x: -238 -> -42, y: -3)
+      addTube([
+        { x: -238, y: -3, z: 0, r: 11.5 },
+        { x: -165, y: -3, z: 0, r: 12.5 },
+        { x: -95,  y: -3, z: 0, r: 13.0 },
+        { x: -42,  y: -3, z: 0, r: 12.0 }
+      ], 5, PAL.tracheaCore, "main_trachea", { xrayAlpha: 0.35 });
+
+      // Spiral Taenidia / Intima Rings inside Main Trachea (x: -234 -> -44)
+      for (let tx = -234; tx <= -44; tx += 6.5) {
+        const ringPts = [];
+        for (let s = 0; s <= 18; s++) {
+          const ang = (s / 18) * Math.PI * 2;
+          ringPts.push({
+            x: tx + Math.sin(ang) * 1.1,
+            y: -3 + Math.cos(ang) * 13.2,
+            z: Math.sin(ang) * 13.2,
+            r: 1.5
+          });
+        }
+        addTube(ringPts, 1, PAL.taenidiaRing, "lining_intima", {
+          xrayAlpha: 0.95,
+          isInternal: true
+        });
+      }
+
+      // Outer Epithelial Cells Sleeve:
+      // - From x = -236 to -110: Cutaway longitudinal section (top & bottom rows of epithelial cells visible, front open so lumen/intima shows clearly like the diagram!)
+      for (let ex = -234; ex <= -112; ex += 9.5) {
+        // Top epithelial cell row
+        addBead(ex, -19, 0, 5.2, 4.4, PAL.epithelial, "epithelial_cells", { xrayAlpha: 0.32 });
+        // Bottom epithelial cell row
+        addBead(ex, 13,  0, 5.2, 4.4, PAL.epithelial, "epithelial_cells", { xrayAlpha: 0.32 });
+        // Back wall epithelial cells
+        addBead(ex, -3, -15, 5.2, 6.0, PAL.epithelial, "epithelial_cells", { xrayAlpha: 0.25 });
+      }
+
+      // - From x = -104 to -46: Full 3D cobblestone ring of Epithelial Cells wrapping the Main Trachea
+      for (let ex = -103; ex <= -48; ex += 9.5) {
+        const numCells = 10;
+        for (let c = 0; c < numCells; c++) {
+          const ang = (c / numCells) * Math.PI * 2 + (ex * 0.12);
+          const cy = -3 + Math.cos(ang) * 16.5;
+          const cz = Math.sin(ang) * 16.5;
+          addBead(ex, cy, cz, 5.4, 5.0, PAL.epithelial, "epithelial_cells", { xrayAlpha: 0.28 });
+        }
+      }
+
+      // =====================================================================
+      // 3. BIFURCATION INTO UPPER BRANCH & LOWER TRACHEAL BRANCH (x = -42 to +88)
+      // =====================================================================
+      // (A) Upper Tracheal Branch (angled upward-right: x = -42 -> +25, y = -3 -> -42)
+      addTube([
+        { x: -42, y: -5,  z: 0, r: 9.5 },
+        { x: -12, y: -22, z: -4, r: 8.5 },
+        { x: 18,  y: -38, z: -6, r: 7.5 }
+      ], 4, PAL.tracheaCore, "tracheal_branch", { xrayAlpha: 0.45 });
+
+      // Taenidia rings + intact epithelial cluster on upper branch tip
+      for (let i = 0; i < 6; i++) {
+        const t = i / 5;
+        const bx = -36 + t * 48;
+        const by = -8 - t * 27;
+        const bz = -t * 5;
+        const ring = [];
+        for (let s = 0; s <= 14; s++) {
+          const a = (s / 14) * Math.PI * 2;
+          ring.push({
+            x: bx,
+            y: by + Math.cos(a) * (9.5 - t * 2),
+            z: bz + Math.sin(a) * (9.5 - t * 2),
+            r: 1.3
+          });
+        }
+        addTube(ring, 1, PAL.taenidiaRing, "lining_intima", { xrayAlpha: 0.9 });
+
+        if (i >= 3) {
+          for (let c = 0; c < 7; c++) {
+            const a = (c / 7) * Math.PI * 2;
+            addBead(bx, by + Math.cos(a) * 10.5, bz + Math.sin(a) * 10.5, 4.5, 4.2, PAL.epithelial, "epithelial_cells", {
+              xrayAlpha: 0.35
+            });
+          }
+        }
+      }
+
+      // (B) Lower Main Tracheal Branch — "EPITHELIUM REMOVED" Section (x = -42 -> +86, y = -2 -> +32)
+      addTube([
+        { x: -42, y: -2, z: 0, r: 9.5 },
+        { x: 18,  y: 14, z: 0, r: 7.8 },
+        { x: 84,  y: 31, z: 0, r: 6.2 }
+      ], 5, PAL.tracheaCore, "tracheal_branch", { xrayAlpha: 0.75 });
+
+      // Exposed prominent helical Taenidia rings along the entire "Epithelium removed" branch!
+      for (let i = 0; i <= 18; i++) {
+        const t = i / 18;
+        const bx = -36 + t * 118;
+        const by = -1 + t * 31.5;
+        const rad = 9.8 - t * 3.4;
+        const ring = [];
+        for (let s = 0; s <= 16; s++) {
+          const a = (s / 16) * Math.PI * 2;
+          ring.push({
+            x: bx + Math.sin(a) * 0.9,
+            y: by + Math.cos(a) * rad,
+            z: Math.sin(a) * rad,
+            r: 1.4
+          });
+        }
+        addTube(ring, 1, PAL.taenidiaRing, "epithelium_removed", { xrayAlpha: 0.98 });
+      }
+
+      // =====================================================================
+      // 4. STELLATE TRACHEOBLAST & FINE TRACHEOLES -> TARGET MUSCLE FIBERS
+      // =====================================================================
+      // Stellate (star-shaped) Tracheoblast End-Cell at x = 96, y = 34
+      addBead(96, 34, 0, 14, 18, PAL.tracheoblast, "tracheoles", { xrayAlpha: 0.85 });
+      addBead(92, 22, 4, 8,  10, PAL.tracheoblast, "tracheoles", { xrayAlpha: 0.85 });
+      addBead(94, 46, -4, 8, 10, PAL.tracheoblast, "tracheoles", { xrayAlpha: 0.85 });
+
+      // Ultra-fine <1 µm Tracheoles radiating onto & penetrating Target Muscle Fibers (x: 102 -> 252)
+      const tracheolePaths = [
+        // Top ascending tracheole
+        [
+          { x: 102, y: 24, z: 2,  r: 2.4 },
+          { x: 132, y: 4,  z: 5,  r: 1.9 },
+          { x: 175, y: -22, z: 8, r: 1.5 },
+          { x: 236, y: -42, z: 6, r: 1.1 }
+        ],
+        // Upper-middle tracheole with terminal fork into muscle
+        [
+          { x: 106, y: 30, z: 4,  r: 2.3 },
+          { x: 155, y: 12, z: 8,  r: 1.8 },
+          { x: 205, y: -4, z: 6,  r: 1.4 },
+          { x: 246, y: -14, z: 4, r: 1.0 }
+        ],
+        [
+          { x: 205, y: -4, z: 6,  r: 1.3 },
+          { x: 248, y: 4,  z: -4, r: 1.0 }
+        ],
+        // Lower-middle tracheole penetrating muscle fiber
+        [
+          { x: 106, y: 38, z: -2, r: 2.3 },
+          { x: 158, y: 44, z: -6, r: 1.8 },
+          { x: 208, y: 48, z: -4, r: 1.4 },
+          { x: 248, y: 42, z: 4,  r: 1.0 }
+        ],
+        [
+          { x: 208, y: 48, z: -4, r: 1.3 },
+          { x: 246, y: 58, z: -6, r: 1.0 }
+        ],
+        // Bottom descending tracheole
+        [
+          { x: 100, y: 44, z: -4, r: 2.2 },
+          { x: 138, y: 68, z: -6, r: 1.7 },
+          { x: 188, y: 88, z: -4, r: 1.3 },
+          { x: 244, y: 98, z: 2,  r: 1.0 }
+        ]
+      ];
+
+      tracheolePaths.forEach((path) => {
+        addTube(path, 4, PAL.tracheole, "tracheoles", { xrayAlpha: 0.96 });
+      });
+
+      // Target Tissue / Striated Muscle Fiber Column on the Right (x = 244, y: -108 to +116)
+      addTube([
+        { x: 244, y: -108, z: 0, r: 13 },
+        { x: 244, y: -50,  z: 0, r: 14 },
+        { x: 244, y: 10,   z: 0, r: 14 },
+        { x: 244, y: 70,   z: 0, r: 14 },
+        { x: 244, y: 116,  z: 0, r: 13 }
+      ], 5, PAL.muscle, "muscle_tissue", { xrayAlpha: 0.55 });
+
+      // Striations & elongated muscle cell nuclei along the vertical muscle fiber column
+      for (let my = -96; my <= 106; my += 16) {
+        addBead(244, my, 10, 4.2, 5.5, PAL.muscleNuclei, "muscle_tissue", { xrayAlpha: 0.85 });
+      }
+
+      /**
+       * =====================================================================
+       * 4. SHADED 3D RENDERING & LIVE O₂ / CO₂ GAS DIFFUSION ANIMATION
+       * =====================================================================
+       */
+      let hitTargets = [];
+
+      function drawShadedSegment(s) {
+        const a = transform3D(s.p1.x, s.p1.y, s.p1.z);
+        const b = transform3D(s.p2.x, s.p2.y, s.p2.z);
+        const r1 = Math.max(1.1, s.p1.r * a.scale);
+        const r2 = Math.max(1.1, s.p2.r * b.scale);
+
+        const isSelected =
+          state.selectedId === s.partId ||
+          (state.selectedId === "trachea_span" &&
+            (s.partId === "main_trachea" || s.partId === "tracheal_branch" || s.partId === "epithelium_removed"));
+        const isHovered = state.hoveredId === s.partId;
+
+        let alpha = 1.0;
+        if (state.xrayMode && !isSelected) {
+          alpha = s.xrayAlpha;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = "round";
+
+        // Outer silhouette / dark edge
+        ctx.strokeStyle = isSelected ? "#38bdf8" : s.palette.dark;
+        ctx.lineWidth = (r1 + r2) + (isSelected ? 4.5 : 1.5);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Main mid-tone body
+        ctx.strokeStyle = isSelected ? "#60a5fa" : isHovered ? s.palette.light : s.palette.base;
+        ctx.lineWidth = Math.max(1.3, (r1 + r2) * 0.86);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Specular 3D rim highlight
+        if (r1 + r2 > 3.6) {
+          const off = Math.min(3.4, (r1 + r2) * 0.16);
+          ctx.strokeStyle = isSelected ? "#eff6ff" : s.palette.light;
+          ctx.lineWidth = Math.max(0.9, (r1 + r2) * 0.30);
+          ctx.beginPath();
+          ctx.moveTo(a.x - off, a.y - off);
+          ctx.lineTo(b.x - off, b.y - off);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        hitTargets.push({
+          type: "segment",
+          x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+          radius: Math.max(9, (r1 + r2) * 0.65),
+          z: (a.z + b.z) * 0.5,
+          partId: s.partId
+        });
+      }
+
+      function drawShadedEllipsoid(e) {
+        const c = transform3D(e.x, e.y, e.z);
+        const rx = Math.max(2, e.rx * c.scale);
+        const ry = Math.max(2, e.ry * c.scale);
+
+        const isSelected = state.selectedId === e.partId;
+        const isHovered = state.hoveredId === e.partId;
+
+        let alpha = 1.0;
+        if (state.xrayMode && !isSelected) {
+          alpha = e.xrayAlpha;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(c.x, c.y);
+
+        const grad = ctx.createRadialGradient(
+          -rx * 0.32, -ry * 0.32, rx * 0.08,
+          0, 0, Math.max(rx, ry) * 1.05
+        );
+
+        if (isSelected) {
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.45, "#60a5fa");
+          grad.addColorStop(1, "#1d4ed8");
+        } else if (isHovered) {
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.5, e.palette.light);
+          grad.addColorStop(1, e.palette.base);
+        } else {
+          grad.addColorStop(0, e.palette.light);
+          grad.addColorStop(0.55, e.palette.base);
+          grad.addColorStop(1, e.palette.dark);
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = isSelected ? 2.2 : 1.0;
+        ctx.strokeStyle = isSelected ? "#38bdf8" : e.palette.dark;
+        ctx.stroke();
+
+        ctx.restore();
+
+        if (!e.isInternal || state.xrayMode) {
+          hitTargets.push({
+            type: "circle",
+            x: c.x, y: c.y,
+            radius: Math.max(10, Math.max(rx, ry)),
+            z: c.z,
+            partId: e.partId
+          });
+        }
+      }
+
+      // Live O₂ Inspiration (Cyan Inward) & CO₂ Expiration (Orange Outward) Molecules
+      function getAnimatedGasParticles(time) {
+        if (!state.gasFlow) return [];
+        const particles = [];
+
+        for (let i = 0; i < 5; i++) {
+          const phase = ((time * 0.24) + i * 0.2) % 1;
+          const isO2 = i % 2 === 0;
+          const t = isO2 ? phase : 1 - phase; // O2 travels left->right; CO2 travels right->left
+
+          let px, py, pz = 2;
+          if (t < 0.42) {
+            // Spiracle -> Main trachea (x: -255 -> -42, y: -3)
+            const u = t / 0.42;
+            px = -255 + u * 213;
+            py = -3 + Math.sin(u * Math.PI * 3 + i) * 3;
+          } else if (t < 0.68) {
+            // Tracheal branch (x: -42 -> +92, y: -3 -> +33)
+            const u = (t - 0.42) / 0.26;
+            px = -42 + u * 134;
+            py = -3 + u * 36;
+          } else {
+            // Radiating through Tracheoles into Target Muscle Fibers (x: +92 -> +242)
+            const u = (t - 0.68) / 0.32;
+            const lane = (i % 3) - 1; // -1, 0, +1
+            px = 92 + u * 150;
+            py = 33 + lane * u * 55;
+            pz = lane * u * 6;
+          }
+
+          particles.push({
+            type: "ellipsoid",
+            x: px, y: py, z: pz,
+            rx: isO2 ? 4.2 : 3.8,
+            ry: isO2 ? 4.2 : 3.8,
+            palette: isO2
+              ? { base: "#06b6d4", light: "#cffafe", dark: "#0e7490" }
+              : { base: "#f97316", light: "#ffedd5", dark: "#9a3412" },
+            partId: "tracheoles",
+            xrayAlpha: 1.0,
+            isInternal: true
+          });
+        }
+
+        return particles;
+      }
+
+      // Draw Dimension Brackets from Diagram ("Main trachea", "Tracheal branch", "Trachea")
+      function drawDiagramBrackets() {
+        const brackets = [
+          { x1: -234, x2: -42, y1: 32, y2: 32, text: "Main trachea", color: "#38bdf8", id: "main_trachea" },
+          { x1: -42,  x2: 86,  y1: 24, y2: 56, text: "Tracheal branch", color: "#2dd4bf", id: "tracheal_branch" },
+          { x1: -234, x2: 86,  y1: 52, y2: 84, text: "Trachea", color: "#facc15", id: "trachea_span" }
+        ];
+
+        ctx.save();
+        ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+
+        brackets.forEach((b) => {
+          const p1 = transform3D(b.x1, b.y1, 0);
+          const p2 = transform3D(b.x2, b.y2, 0);
+          const isSel = state.selectedId === b.id;
+
+          ctx.strokeStyle = b.color;
+          ctx.globalAlpha = isSel ? 0.95 : 0.45;
+          ctx.lineWidth = isSel ? 2.2 : 1.3;
+
+          // Dimension line with end ticks
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y - 5);
+          ctx.lineTo(p1.x, p1.y + 5);
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.moveTo(p2.x, p2.y - 5);
+          ctx.lineTo(p2.x, p2.y + 5);
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      // Draw 3D Floating Anatomical Labels & Leader Lines
+      let labelHitBoxes = [];
+      function draw3DLabels() {
+        labelHitBoxes = [];
+        if (state.labelMode === "off") return;
+
+        const visibleOrgans = ORGANS.filter((o) => {
+          if (state.labelMode === "selected") {
+            return o.id === state.selectedId || o.id === state.hoveredId;
+          }
+          return true;
+        });
+
+        const projected = visibleOrgans.map((org) => {
+          const anchor = transform3D(org.anchor3D.x, org.anchor3D.y, org.anchor3D.z);
+          const pos = transform3D(org.label3D.x, org.label3D.y, org.label3D.z);
+          return { org, anchor, pos };
+        }).sort((a, b) => b.pos.z - a.pos.z);
+
+        ctx.save();
+        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textBaseline = "middle";
+
+        projected.forEach(({ org, anchor, pos }) => {
+          const isSelected = state.selectedId === org.id;
+          const isHovered = state.hoveredId === org.id;
+
+          // Leader line
+          ctx.strokeStyle = isSelected ? "#38bdf8" : "rgba(148, 163, 184, 0.55)";
+          ctx.lineWidth = isSelected ? 2.0 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(anchor.x, anchor.y);
+          ctx.lineTo(pos.x, pos.y);
+          ctx.stroke();
+
+          // Anchor dot
+          ctx.fillStyle = isSelected ? "#38bdf8" : org.color;
+          ctx.beginPath();
+          ctx.arc(anchor.x, anchor.y, isSelected ? 4.0 : 2.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Dynamic language text
+          const text = state.lang === "hi" ? org.titleHi.split(" (")[0] : org.label;
+          const textW = ctx.measureText(text).width;
+          const pillW = textW + 22;
+          const pillH = 21;
+          const px = pos.x - pillW * 0.5;
+          const py = pos.y - pillH * 0.5;
+
+          ctx.fillStyle = isSelected
+            ? "#2563eb"
+            : isHovered
+            ? "#1e293b"
+            : "rgba(15, 23, 42, 0.88)";
+          ctx.strokeStyle = isSelected
+            ? "#93c5fd"
+            : isHovered
+            ? "#38bdf8"
+            : "rgba(100, 116, 139, 0.75)";
+          ctx.lineWidth = isSelected || isHovered ? 1.7 : 1.0;
+
+          roundRect(ctx, px, py, pillW, pillH, 10.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isSelected ? "#ffffff" : org.color;
+          ctx.beginPath();
+          ctx.arc(px + 9, pos.y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(text, px + 16, pos.y + 0.5);
+
+          labelHitBoxes.push({
+            x: px, y: py, w: pillW, h: pillH,
+            partId: org.id
+          });
+        });
+
+        ctx.restore();
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      /**
+       * =====================================================================
+       * 5. MAIN ANIMATION RENDER LOOP
+       * =====================================================================
+       */
+      function render(now) {
+        const time = now * 0.001;
+
+        if (state.animGoal) {
+          const g = state.animGoal;
+          const t = Math.min(1, (now - g.startTime) / g.duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          state.yaw = g.sy + (g.ey - g.sy) * ease;
+          state.pitch = g.sp + (g.ep - g.sp) * ease;
+          state.zoom = g.sz + (g.ez - g.sz) * ease;
+          state.panX = g.spx + (g.epx - g.spx) * ease;
+          state.panY = g.spy + (g.epy - g.spy) * ease;
+          document.getElementById("zoom-slider").value = Math.round(state.zoom * 100);
+          if (t >= 1) state.animGoal = null;
+        } else if (state.autoRotate) {
+          state.yaw += 0.011;
+        }
+
+        const deg = (((Math.round((state.yaw * 180) / Math.PI) % 360) + 360) % 360);
+        document.getElementById("angle-readout").textContent = `${deg}°`;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        drawDiagramBrackets();
+
+        const allItems = STATIC_PRIMITIVES.concat(getAnimatedGasParticles(time));
+        const sorted = allItems.map((item) => {
+          let zDepth = 0;
+          if (item.type === "segment") {
+            const za = transform3D(item.p1.x, item.p1.y, item.p1.z).z;
+            const zb = transform3D(item.p2.x, item.p2.y, item.p2.z).z;
+            zDepth = (za + zb) * 0.5;
+          } else {
+            zDepth = transform3D(item.x, item.y, item.z).z;
+          }
+          if (state.xrayMode && item.isInternal) {
+            zDepth -= 28;
+          }
+          return { item, zDepth };
+        }).sort((a, b) => b.zDepth - a.zDepth);
+
+        hitTargets = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const it = sorted[i].item;
+          if (it.type === "segment") drawShadedSegment(it);
+          else drawShadedEllipsoid(it);
+        }
+
+        draw3DLabels();
+        ctx.restore();
+
+        requestAnimationFrame(render);
+      }
+
+      /**
+       * =====================================================================
+       * 6. MOUSE & TOUCH CONTROLS (360° ROTATE, ZOOM, PAN, CLICK)
+       * =====================================================================
+       */
+      let isDragging = false;
+      let dragButton = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let downX = 0;
+      let downY = 0;
+      let pinchDist = 0;
+
+      function getHitPart(clientX, clientY) {
+        for (let i = labelHitBoxes.length - 1; i >= 0; i--) {
+          const b = labelHitBoxes[i];
+          if (clientX >= b.x && clientX <= b.x + b.w && clientY >= b.y && clientY <= b.y + b.h) {
+            return b.partId;
+          }
+        }
+        let bestPart = null;
+        let bestZ = Infinity;
+        for (let i = 0; i < hitTargets.length; i++) {
+          const h = hitTargets[i];
+          let dist = Infinity;
+          if (h.type === "circle") {
+            dist = Math.hypot(clientX - h.x, clientY - h.y);
+          } else {
+            dist = pointToSegmentDist(clientX, clientY, h.x1, h.y1, h.x2, h.y2);
+          }
+          if (dist <= h.radius && h.z < bestZ) {
+            bestZ = h.z;
+            bestPart = h.partId;
+          }
+        }
+        return bestPart;
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function setZoom(newZoom) {
+        state.zoom = Math.max(0.45, Math.min(2.6, newZoom));
+        document.getElementById("zoom-slider").value = Math.round(state.zoom * 100);
+      }
+
+      canvas.addEventListener("mousedown", (e) => {
+        state.animGoal = null;
+        isDragging = true;
+        dragButton = e.button;
+        lastX = downX = e.clientX;
+        lastY = downY = e.clientY;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          if (dragButton === 2 || e.shiftKey) {
+            state.panX += dx;
+            state.panY += dy;
+          } else {
+            state.yaw += dx * 0.0085;
+            state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0075));
+          }
+        } else {
+          const hit = getHitPart(e.clientX, e.clientY);
+          state.hoveredId = hit;
+          canvas.style.cursor = hit ? "pointer" : "grab";
+        }
+      });
+
+      window.addEventListener("mouseup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+          const hit = getHitPart(e.clientX, e.clientY);
+          if (hit) selectOrgan(hit, false);
+        }
+      });
+
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.animGoal = null;
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        setZoom(state.zoom * factor);
+      }, { passive: false });
+
+      canvas.addEventListener("touchstart", (e) => {
+        state.animGoal = null;
+        if (e.touches.length === 1) {
+          isDragging = true;
+          lastX = downX = e.touches[0].clientX;
+          lastY = downY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchDist = Math.hypot(dx, dy);
+          lastX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          lastY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && isDragging) {
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          state.yaw += dx * 0.0095;
+          state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0085));
+        } else if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (pinchDist > 0) {
+            setZoom(state.zoom * (dist / pinchDist));
+          }
+          pinchDist = dist;
+
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+          state.panX += midX - lastX;
+          state.panY += midY - lastY;
+          lastX = midX;
+          lastY = midY;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", (e) => {
+        if (e.changedTouches.length === 1 && isDragging) {
+          const tx = e.changedTouches[0].clientX;
+          const ty = e.changedTouches[0].clientY;
+          if (Math.hypot(tx - downX, ty - downY) < 8) {
+            const hit = getHitPart(tx, ty);
+            if (hit) selectOrgan(hit, false);
+          }
+        }
+        isDragging = false;
+        pinchDist = 0;
+      });
+
+      /**
+       * =====================================================================
+       * 7. STUDY CARD, STEPPER & UI WIRING
+       * =====================================================================
+       */
+      const chipsGrid = document.getElementById("chips-grid");
+
+      function renderChips() {
+        chipsGrid.innerHTML = "";
+        ORGANS.forEach((org) => {
+          const chip = document.createElement("button");
+          chip.className = "chip" + (org.id === state.selectedId ? " active" : "");
+          chip.dataset.id = org.id;
+          const chipText = state.lang === "hi" ? org.titleHi.split(" (")[0] : org.label;
+          chip.innerHTML = `<span class="chip-dot" style="background:${org.color}"></span><span>${chipText}</span>`;
+          chip.addEventListener("click", () => selectOrgan(org.id, true));
+          chipsGrid.appendChild(chip);
+        });
+      }
+
+      function animateCamera(yaw, pitch, zoom, panX, panY) {
+        state.animGoal = {
+          startTime: performance.now(),
+          duration: 500,
+          sy: state.yaw, ey: yaw,
+          sp: state.pitch, ep: pitch,
+          sz: state.zoom, ez: zoom,
+          spx: state.panX, epx: panX,
+          spy: state.panY, epy: panY
+        };
+      }
+
+      function renderStudyCard() {
+        const idx = ORGANS.findIndex((o) => o.id === state.selectedId);
+        const org = idx >= 0 ? ORGANS[idx] : ORGANS[1];
+        document.getElementById("info-dot").style.background = org.color;
+        document.getElementById("step-counter").textContent = `${(idx >= 0 ? idx + 1 : 2)} / ${ORGANS.length} • ${org.zone}`;
+
+        const titleEl = document.getElementById("info-title");
+        const badgesEl = document.getElementById("meta-badges");
+        const descEl = document.getElementById("info-desc");
+
+        badgesEl.innerHTML = `
+          <span class="meta-pill">${org.zone}</span>
+          <span class="meta-pill amber">${org.feature}</span>
+        `;
+
+        if (state.lang === "en") {
+          titleEl.textContent = org.titleEn;
+          descEl.innerHTML = `<div class="lang-box en"><span class="lang-tag">Microscopic Structure & Function</span>${org.en}</div>`;
+        } else if (state.lang === "hi") {
+          titleEl.textContent = org.titleHi;
+          descEl.innerHTML = `<div class="lang-box hi"><span class="lang-tag">संरचना और कार्य</span>${org.hi}</div>`;
+        } else {
+          titleEl.textContent = `${org.titleEn} • ${org.titleHi}`;
+          descEl.innerHTML = `
+            <div class="lang-box en"><span class="lang-tag">English</span>${org.en}</div>
+            <div class="lang-box hi"><span class="lang-tag">हिन्दी व्याख्या</span>${org.hi}</div>
+          `;
+        }
+
+        renderChips();
+      }
+
+      function selectOrgan(id, shouldZoom) {
+        state.selectedId = id;
+        const org = ORGANS.find((o) => o.id === id);
+        if (!org) return;
+
+        if (id === "lining_intima" && !state.xrayMode) {
+          state.xrayMode = true;
+          document.getElementById("btn-xray").classList.add("active-purple");
+        }
+
+        renderStudyCard();
+
+        if (state.collapsed) {
+          state.collapsed = false;
+          document.getElementById("info-body").style.display = "block";
+          document.getElementById("btn-collapse").textContent = "▾";
+        }
+
+        if (shouldZoom && org.focus) {
+          animateCamera(state.yaw, state.pitch, org.focus.zoom, -org.focus.x * 0.72 + 35, -org.focus.y * 0.72 + 16);
+        }
+      }
+
+      // Language Switcher
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.lang = btn.dataset.lang;
+          document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderStudyCard();
+        });
+      });
+
+      // 3-Way Text Display Mode Switcher
+      const btnLabels = document.getElementById("btn-labels");
+      btnLabels.addEventListener("click", () => {
+        if (state.labelMode === "all") {
+          state.labelMode = "selected";
+          btnLabels.textContent = "🎯 Text: Quiz";
+          btnLabels.className = "btn active-purple";
+        } else if (state.labelMode === "selected") {
+          state.labelMode = "off";
+          btnLabels.textContent = "🏷️ Text: OFF";
+          btnLabels.className = "btn";
+        } else {
+          state.labelMode = "all";
+          btnLabels.textContent = "🏷️ Text: All";
+          btnLabels.className = "btn active-blue";
+        }
+      });
+
+      // Sequential Prev / Next Organ Stepper
+      document.getElementById("btn-prev-organ").addEventListener("click", () => {
+        const idx = ORGANS.findIndex((o) => o.id === state.selectedId);
+        const prevIdx = (idx - 1 + ORGANS.length) % ORGANS.length;
+        selectOrgan(ORGANS[prevIdx].id, true);
+      });
+
+      document.getElementById("btn-next-organ").addEventListener("click", () => {
+        const idx = ORGANS.findIndex((o) => o.id === state.selectedId);
+        const nextIdx = (idx + 1) % ORGANS.length;
+        selectOrgan(ORGANS[nextIdx].id, true);
+      });
+
+      // X-Ray toggle
+      const btnXray = document.getElementById("btn-xray");
+      btnXray.addEventListener("click", () => {
+        state.xrayMode = !state.xrayMode;
+        btnXray.classList.toggle("active-purple", state.xrayMode);
+      });
+
+      // Gas Flow toggle
+      const btnFlow = document.getElementById("btn-flow");
+      btnFlow.addEventListener("click", () => {
+        state.gasFlow = !state.gasFlow;
+        btnFlow.classList.toggle("active-cyan", state.gasFlow);
+        if (state.gasFlow && !state.xrayMode) {
+          state.xrayMode = true;
+          btnXray.classList.add("active-purple");
+        }
+      });
+
+      // Auto-Rotate toggle
+      const btnRotate = document.getElementById("btn-rotate");
+      btnRotate.addEventListener("click", () => {
+        state.autoRotate = !state.autoRotate;
+        btnRotate.classList.toggle("active", state.autoRotate);
+      });
+
+      // Zoom Slider & Buttons
+      const zoomSlider = document.getElementById("zoom-slider");
+      zoomSlider.addEventListener("input", () => {
+        state.animGoal = null;
+        state.zoom = Number(zoomSlider.value) / 100;
+      });
+
+      document.getElementById("btn-zoom-in").addEventListener("click", () => setZoom(state.zoom * 1.18));
+      document.getElementById("btn-zoom-out").addEventListener("click", () => setZoom(state.zoom * 0.85));
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        animateCamera(0, 0.06, 0.96, 35, 16);
+      });
+
+      document.getElementById("btn-focus").addEventListener("click", () => {
+        selectOrgan(state.selectedId, true);
+      });
+
+      document.getElementById("btn-collapse").addEventListener("click", () => {
+        state.collapsed = !state.collapsed;
+        document.getElementById("info-body").style.display = state.collapsed ? "none" : "block";
+        document.getElementById("btn-collapse").textContent = state.collapsed ? "▴" : "▾";
+      });
+
+      // Camera View Presets
+      const PRESETS = {
+        front:     { yaw: 0.0,   pitch: 0.06, zoom: 0.96, panX: 35,   panY: 16 },
+        angled:    { yaw: 0.54,  pitch: 0.28, zoom: 1.02, panX: 35,   panY: 16 },
+        spiracle:  { yaw: 0.22,  pitch: 0.12, zoom: 1.72, panX: 245,  panY: 16 },
+        cutaway:   { yaw: -0.24, pitch: 0.16, zoom: 1.78, panX: 15,   panY: 10 },
+        tracheole: { yaw: -0.28, pitch: 0.14, zoom: 1.68, panX: -175, panY: 12 }
+      };
+
+      document.querySelectorAll(".view-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.view];
+          if (!p) return;
+          document.querySelectorAll(".view-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          animateCamera(p.yaw, p.pitch, p.zoom, p.panX, p.panY);
+        });
+      });
+
+      renderStudyCard();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
