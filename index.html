@@ -1112,6 +1112,32 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     .search-input:focus {
       border-color: #0d9488;
     }
+    .section-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .sec-tab-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sec-tab-btn.active {
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.3);
+    }
 
     .systems-grid {
       display: grid;
@@ -1472,7 +1498,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       border-radius: 12px;
       padding: 11px;
       display: grid;
-      grid-template-columns: 34px 1fr 1fr 1.3fr auto;
+      grid-template-columns: grid-template-columns: 34px 1fr 125px 1fr 1.2fr auto;
       gap: 8px;
       align-items: end;
     }
@@ -1677,6 +1703,14 @@ The platform provides an immersive learning experience covering insect external 
       </div>
 
       <input type="text" id="search-input" class="search-input" placeholder="🔍 Search system or chapter...">
+    </div> 
+    <div class="section-tabs">
+      <button class="sec-tab-btn active" data-category="anatomy">
+        🫀 Insect Anatomy (Internal Systems)
+      </button>
+      <button class="sec-tab-btn" data-category="morphology">
+        🦗 Insect Morphology (External)
+      </button>
     </div>
 
     <div class="systems-grid" id="systems-grid"><a class="sys-card" href="https://mohancpu.github.io/ENTOMOVERSE-3D/femailreproductivesystem.html" target="_blank" rel="noopener noreferrer">
@@ -1979,6 +2013,13 @@ The platform provides an immersive learning experience covering insect external 
               <label>System Title</label>
               <input type="text" class="ed-title" value="Female Reproductive System">
             </div>
+            <div class="field">
+           <label>Tab / Category</label>
+           <select class="ed-category" style="border:1px solid #cbd5e1; background:#fff; padding:8px 6px; border-radius:9px; font-size:12px;">
+             <option value="anatomy" ${(sys.category || "anatomy") === "anatomy" ? "selected" : ""}>Anatomy</option>
+             <option value="morphology" ${sys.category === "morphology" ? "selected" : ""}>Morphology</option>
+           </select>
+         </div>
             <div class="field">
               <label>Chapter / Subtitle</label>
               <input type="text" class="ed-chapter" value="-">
@@ -2300,6 +2341,7 @@ The platform provides an immersive learning experience covering insect external 
       let config = loadConfig();
       let lang = "both";          // 'both' | 'en' | 'hi'
       let searchQuery = "";
+      let activeCategory = "anatomy";
       let isAdminUnlocked = false; // Always starts locked (read-only for visitors)
 
       function showToast(msg) {
@@ -2371,6 +2413,8 @@ The platform provides an immersive learning experience covering insect external 
         grid.innerHTML = "";
 
         config.systems.forEach((sys, index) => {
+          const sysCat = sys.category || "anatomy";
+       if (sysCat !== activeCategory) return;
           const seq = String(index + 1).padStart(2, "0");
           const hay = `${seq} ${sys.titleEn} ${sys.titleHi} ${sys.chapter} ${sys.descEn} ${sys.descHi}`.toLowerCase();
           if (searchQuery && !hay.includes(searchQuery.toLowerCase())) return;
@@ -2589,6 +2633,7 @@ The platform provides an immersive learning experience covering insect external 
         const palette = ["#0d9488", "#2563eb", "#ea580c", "#7c3aed", "#e11d48", "#059669"];
         config.systems.push({
           id: "sys_" + Date.now(),
+          category: activeCategory,
           icon: "🧬",
           color: palette[config.systems.length % palette.length],
           titleEn: `New Insect System ${nextNum}`,
@@ -2614,6 +2659,10 @@ The platform provides an immersive learning experience covering insect external 
         const titles = document.querySelectorAll(".ed-title");
         const chapters = document.querySelectorAll(".ed-chapter");
         const urls = document.querySelectorAll(".ed-url");
+        const categories = document.querySelectorAll(".ed-category");
+     categories.forEach((sel, i) => {
+       if (config.systems[i]) config.systems[i].category = sel.value;
+     });
 
         titles.forEach((inp, i) => {
           if (config.systems[i]) config.systems[i].titleEn = inp.value.trim() || `System ${i + 1}`;
@@ -2704,7 +2753,13 @@ The platform provides an immersive learning experience covering insect external 
         renderPortal();
         showToast("↺ Reset to original 9 systems.");
       });
-
+document.querySelectorAll(".sec-tab-btn").forEach((btn) => {
+     btn.addEventListener("click", () => {
+       activeCategory = btn.dataset.category;
+       document.querySelectorAll(".sec-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+       renderPortal();
+     });
+   });
       document.querySelectorAll(".lang-opt").forEach((btn) => {
         btn.addEventListener("click", () => {
           lang = btn.dataset.lang;
