@@ -2014,6 +2014,13 @@ The platform provides an immersive learning experience covering insect external 
               <input type="text" class="ed-title" value="Female Reproductive System">
             </div>
             <div class="field">
+              <label>Tab / Category</label>
+              <select class="ed-category" style="border:1px solid #cbd5e1; background:#fff; padding:8px 6px; border-radius:9px; font-size:12px;">
+                <option value="anatomy" ${(sys.category || "anatomy") === "anatomy" ? "selected" : ""}>Anatomy</option>
+                <option value="morphology" ${sys.category === "morphology" ? "selected" : ""}>Morphology</option>
+              </select>
+            </div>
+            <div class="field">
            <label>Tab / Category</label>
            <select class="ed-category" style="border:1px solid #cbd5e1; background:#fff; padding:8px 6px; border-radius:9px; font-size:12px;">
              <option value="anatomy" ${(sys.category || "anatomy") === "anatomy" ? "selected" : ""}>Anatomy</option>
@@ -2659,6 +2666,10 @@ The platform provides an immersive learning experience covering insect external 
         const titles = document.querySelectorAll(".ed-title");
         const chapters = document.querySelectorAll(".ed-chapter");
         const urls = document.querySelectorAll(".ed-url");
+        const categories = document.querySelectorAll(".ed-category");
+        categories.forEach((sel, i) => {
+          if (config.systems[i]) config.systems[i].category = sel.value;
+        });
         const categories = document.querySelectorAll(".ed-category");
      categories.forEach((sel, i) => {
        if (config.systems[i]) config.systems[i].category = sel.value;
