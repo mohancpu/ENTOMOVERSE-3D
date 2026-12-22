@@ -2021,6 +2021,13 @@ The platform provides an immersive learning experience covering insect external 
               </select>
             </div>
             <div class="field">
+              <label>Tab / Category</label>
+              <select class="ed-category" style="border:1px solid #cbd5e1; background:#fff; padding:8px 6px; border-radius:9px; font-size:12px;">
+                <option value="anatomy" ${(sys.category || "anatomy") === "anatomy" ? "selected" : ""}>Anatomy</option>
+                <option value="morphology" ${sys.category === "morphology" ? "selected" : ""}>Morphology</option>
+              </select>
+            </div>
+            <div class="field">
            <label>Tab / Category</label>
            <select class="ed-category" style="border:1px solid #cbd5e1; background:#fff; padding:8px 6px; border-radius:9px; font-size:12px;">
              <option value="anatomy" ${(sys.category || "anatomy") === "anatomy" ? "selected" : ""}>Anatomy</option>
