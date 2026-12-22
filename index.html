@@ -2670,10 +2670,6 @@ The platform provides an immersive learning experience covering insect external 
         categories.forEach((sel, i) => {
           if (config.systems[i]) config.systems[i].category = sel.value;
         });
-        const categories = document.querySelectorAll(".ed-category");
-     categories.forEach((sel, i) => {
-       if (config.systems[i]) config.systems[i].category = sel.value;
-     });
 
         titles.forEach((inp, i) => {
           if (config.systems[i]) config.systems[i].titleEn = inp.value.trim() || `System ${i + 1}`;
