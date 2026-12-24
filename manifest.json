@@ -1,0 +1,17 @@
+{
+  "name": "ENTOMOVERSE 3D",
+  "short_name": "ENTOMOVERSE",
+  "description": "Interactive 3D Insect Anatomy & Morphology Platform",
+  "start_url": "/ENTOMOVERSE-3D/",
+  "display": "standalone",
+  "background_color": "#020b18",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
