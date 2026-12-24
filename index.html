@@ -2789,5 +2789,62 @@ document.querySelectorAll(".sec-tab-btn").forEach((btn) => {
   </script>
 
 
+<!-- ENTOMOVERSE 3D Install App Popup -->
+<div id="pwa-install-banner" style="display:none; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#020b18; color:#ffffff; padding:12px 18px; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,0.45); border:1px solid #0d9488; z-index:99999; align-items:center; gap:12px; font-family:sans-serif; max-width:92%; width:max-content;">
+  <img src="icon-512.png" alt="ENTOMOVERSE 3D" style="width:42px; height:42px; border-radius:10px;">
+  <div style="display:flex; flex-direction:column; line-height:1.25;">
+    <strong style="font-size:14px; color:#5eead4;">Install ENTOMOVERSE 3D</strong>
+    <span id="pwa-install-text" style="font-size:12px; color:#cbd5e1;">Use like a fast full-screen app!</span>
+  </div>
+  <button id="pwa-install-btn" style="background:#0d9488; color:#ffffff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;">Install</button>
+  <button id="pwa-close-btn" style="background:transparent; color:#94a3b8; border:none; font-size:18px; cursor:pointer; padding:0 4px;" aria-label="Close">&times;</button>
+</div>
 
+<script>
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  let deferredPrompt;
+  const banner = document.getElementById('pwa-install-banner');
+  const installBtn = document.getElementById('pwa-install-btn');
+  const closeBtn = document.getElementById('pwa-close-btn');
+  const installText = document.getElementById('pwa-install-text');
+
+  // Android / Laptop / Digital Board (Chrome & Edge)
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    banner.style.display = 'flex';
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    banner.style.display = 'none';
+  });
+
+  closeBtn.addEventListener('click', () => {
+    banner.style.display = 'none';
+  });
+
+  // Hide popup if already installed
+  window.addEventListener('appinstalled', () => {
+    banner.style.display = 'none';
+  });
+
+  // iPhone / iPad (Safari) Hint
+  const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+  const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
+  if (isIos && !isInStandaloneMode) {
+    installText.textContent = 'Tap Share → Add to Home Screen';
+    installBtn.style.display = 'none';
+    banner.style.display = 'flex';
+  }
+</script>
 </body></html>
