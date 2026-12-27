@@ -1817,5 +1817,16 @@
       requestAnimationFrame(render);
     })();
   </script>
+   <!-- Back Arrow Only Button for ENTOMOVERSE 3D Systems -->
+<a href="index.html" aria-label="Back to Home" style="position:fixed; top:12px; left:12px; z-index:99999; width:36px; height:36px; display:flex; align-items:center; justify-content:center; background:#0d9488; color:#ffffff; border-radius:50%; text-decoration:none; font-family:sans-serif; font-size:20px; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.35);">
+  &#8592;
+</a>
+<script>
+  // Phone ke Back button ko intercept karke wapas Home bhejna
+  history.pushState(null, null, location.href);
+  window.addEventListener('popstate', function () {
+    window.location.href = 'index.html';
+  });
+</script>
 </body>
 </html>
