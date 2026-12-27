@@ -1671,5 +1671,17 @@
       requestAnimationFrame(render);
     })();
   </script>
+  <!-- Back to Home Fix for ENTOMOVERSE 3D Systems -->
+<a href="index.html" style="position:fixed; top:14px; left:14px; z-index:99999; background:#0d9488; color:#ffffff; padding:8px 14px; border-radius:8px; text-decoration:none; font-family:sans-serif; font-size:14px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.35);">
+  ← Home
+</a>
+
+<script>
+  // Phone ke Back button ko intercept karke wapas Home bhejna
+  history.pushState(null, null, location.href);
+  window.addEventListener('popstate', function () {
+    window.location.href = 'index.html';
+  });
+</script>
 </body>
 </html>
